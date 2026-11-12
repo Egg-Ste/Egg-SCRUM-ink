@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Scrumboard Verbraucher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='white'/%3E%3Crect x='3' y='4' width='7' height='24' fill='%23e4f4fd' stroke='black' stroke-width='2'/%3E%3Crect x='12.5' y='4' width='7' height='24' fill='%23e4f4fd' stroke='black' stroke-width='2'/%3E%3Crect x='22' y='4' width='7' height='24' fill='%23e4f4fd' stroke='black' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* Aufbau: Kopf mit Gruppe und Stunde, Stundenfrage, aufklappbare Hilfen, Uhr, Reflexion und Wetter, dann das Board mit fünf Spalten */
+:root{--bg:#ffffff;--ink:#000000;--mute:#3f4a52;--line:#000000;--head:#e4f4fd;--card:#ffffff;--accent:#0a4ba8;--onacc:#ffffff;--danger:#b3360a;--warnbg:#fff4d6;--warnink:#4a3000;--warnline:#b26a00;--okbg:#e9f6ee;--shadow:rgba(0,0,0,.55);--c0:#7b4fbf;--c1:#0a6e8a;--c2:#d98a00;--c3:#c2410c;--c4:#2f8f4e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12191f;--ink:#eef3f6;--mute:#b3c1cb;--line:#8fa3b1;--head:#25394a;--card:#1b252c;--accent:#7fbaff;--onacc:#0b1620;--danger:#ff9a72;--warnbg:#3a2f12;--warnink:#ffe9b0;--warnline:#d9a441;--okbg:#17331f;--shadow:rgba(0,0,0,.7);--c0:#a78bde;--c1:#4fb3cf;--c2:#e8a93a;--c3:#f0825a;--c4:#5ac17a}}
+:root[data-theme="dark"]{--bg:#12191f;--ink:#eef3f6;--mute:#b3c1cb;--line:#8fa3b1;--head:#25394a;--card:#1b252c;--accent:#7fbaff;--onacc:#0b1620;--danger:#ff9a72;--warnbg:#3a2f12;--warnink:#ffe9b0;--warnline:#d9a441;--okbg:#17331f;--shadow:rgba(0,0,0,.7);--c0:#a78bde;--c1:#4fb3cf;--c2:#e8a93a;--c3:#f0825a;--c4:#5ac17a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-size:16px;line-height:1.45;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1280px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 28px max(16px,env(safe-area-inset-right,0px))}
+.hidden{display:none!important}
+h1,h2,h3,p{margin:0}
+img{max-width:100%}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 3px}
+.note{color:var(--mute);font-size:14px}
+.small{font-size:13px}
+
+/* Bedienelemente: groß genug für Finger */
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;max-width:100%;touch-action:manipulation}
+input,textarea{width:100%}
+textarea{display:block;min-height:84px;resize:vertical}
+button{cursor:pointer;font-weight:700}
+button:active{transform:translateY(1px)}
+@media (hover:hover){button:hover:not(:disabled){border-color:var(--accent)}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.quiet{font-weight:400;border-style:dashed}
+.danger{color:var(--danger);border-color:var(--danger)}
+.icon{min-width:44px;padding:6px 8px;line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.grow{flex:1 1 220px;min-width:0}
+
+/* Titelkasten wie auf den Arbeitsblättern */
+.titlebox{border:2px dashed var(--line);padding:12px 18px;text-align:center;position:relative;margin-bottom:14px;min-width:0}
+.titlebox h1{font-size:clamp(22px,3.6vw,30px);font-weight:400;overflow-wrap:anywhere}
+.titlebox .sub{color:var(--mute);font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.titlebox.bmbox{padding-left:84px;padding-right:84px}
+.bm{height:56px;width:auto}
+.titlebox .bm{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+@media (max-width:600px){.titlebox.bmbox{padding-left:18px;padding-right:18px}.titlebox .bm{display:none}}
+
+/* Kästen mit hellblauer Kopfzeile */
+.box{border:2px solid var(--line);background:var(--card);min-width:0}
+.box>h2{background:var(--head);border-bottom:2px solid var(--line);padding:9px 14px;font-size:16px}
+.box>.in{padding:12px 14px}
+.box{margin-bottom:12px}
+details.blk{border:2px solid var(--line);margin-bottom:10px;background:var(--card)}
+details.blk>summary{background:var(--head);padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary::before{content:"\25B8";margin-right:10px;display:inline-block;transition:transform .15s}
+details.blk[open]>summary::before{transform:rotate(90deg)}
+details.blk[open]>summary{border-bottom:2px solid var(--line)}
+details.blk>.in{padding:12px 14px}
+@media (prefers-reduced-motion:reduce){details.blk>summary::before{transition:none}}
+
+.warn{border:2px solid var(--warnline);background:var(--warnbg);color:var(--warnink);padding:10px 14px;margin:0 0 12px}
+.savebar{margin:0 0 12px;padding:9px 14px;border:2px solid var(--line);background:var(--okbg)}
+.savebar[data-s="warn"]{background:var(--warnbg);border-color:var(--warnline);color:var(--warnink)}
+
+/* Start */
+.gq{display:flex;flex-wrap:wrap;gap:10px}
+.gq button{font-size:30px;min-width:76px;min-height:60px;border-width:3px;line-height:1}
+.gq button[aria-pressed="true"]{outline:4px solid var(--accent);outline-offset:3px}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.trow .nr{font-weight:700;min-width:42px}
+.trow.nonr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:760px){.team{grid-template-columns:1fr}}
+@media (max-width:470px){.team{row-gap:16px}.trow{grid-template-columns:auto minmax(0,1fr)}.trow.nonr{grid-template-columns:minmax(0,1fr)}.trow .tr{grid-column:1/-1}}
+.srow{display:flex;gap:8px;margin-bottom:8px}
+.srow .open{flex:1;text-align:left;display:flex;flex-direction:column;gap:0;font-weight:400}
+.srow .open b{font-size:17px}
+
+/* Kopf im Board */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:12px;margin-bottom:10px;align-items:stretch}
+.top .titlebox{margin:0;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+.gchip{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:56px;border:3px solid var(--line);font-size:30px;font-weight:700;line-height:1;flex:none}
+.lesson{border:2px solid var(--line);padding:8px 12px;background:var(--head)}
+.lesson select{width:100%;font-weight:700}
+@media (max-width:760px){.top{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card);font-size:14px;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+button.chip{font-weight:400;min-height:44px;font-size:22px}
+#teamChips{margin-bottom:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+
+.frage{border:4px solid var(--accent);padding:12px 18px;margin-bottom:12px;background:var(--card)}
+.frage small{display:block;color:var(--mute);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.frage b{font-size:clamp(18px,2.6vw,23px);color:var(--accent);overflow-wrap:anywhere}
+ul.fertig{margin:4px 0 0;padding-left:22px}
+ul.fertig li{margin-bottom:4px}
+ul.fertig li.own{list-style:square}
+button.mini{min-height:36px;min-width:36px;padding:0 8px;margin-left:6px;font-weight:400}
+.rolelist{margin:8px 0 12px;padding:0;list-style:none}
+.rolelist li{margin-bottom:6px}
+.rolelist .dot{margin-right:8px}
+
+.trio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+@media (max-width:900px){.trio{grid-template-columns:1fr}}
+.trio .box{margin-bottom:0}
+.clockrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.clockrow .bm{height:52px;flex:none}
+#clock{flex:1;text-align:center;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;border:3px solid var(--line);padding:2px 12px;background:var(--card)}
+#clock.alarm{background:var(--c3);color:#fff;border-color:var(--c3);animation:blink .8s steps(2) 6}
+@keyframes blink{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){#clock.alarm{animation:none}}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow button{min-width:58px}
+.mood{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mood button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:68px;padding:6px 2px;font-size:15px;line-height:1.15;text-align:center}
+.mood .em{font-size:28px;line-height:1}
+.refl{font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
+#moodLog{margin-top:10px}
+
+/* Board */
+.colnav{display:none;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.colnav button{flex:0 0 auto;border-top:6px solid var(--k);font-size:14px;padding:4px 12px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col{border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-width:0;min-height:260px}
+.col-h{background:var(--head);border-bottom:2px solid var(--line);border-top:7px solid var(--k);padding:8px 10px}
+.col-h h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.col-h .cnt{border:2px solid var(--line);border-radius:999px;min-width:28px;text-align:center;font-size:13px;background:var(--card);padding:0 6px}
+.col-h small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.col-b{padding:8px;display:flex;flex-direction:column;gap:8px;flex:1}
+.empty{color:var(--mute);font-size:13px;text-align:center;padding:14px 4px;border:2px dashed var(--mute);opacity:.85}
+.empty .bm{display:block;margin:0 auto 4px;height:44px}
+.wipwarn{background:var(--warnbg);border:2px solid var(--warnline);color:var(--warnink);padding:6px 8px;font-size:13px}
+.card{border:2px solid var(--line);border-left:7px solid var(--k);background:var(--card);padding:8px 10px}
+.card.just{outline:4px solid var(--accent);outline-offset:2px}
+.card .t{display:block;width:100%;min-height:40px;margin:0;padding:3px 0 4px;border:0;border-radius:0;background:transparent;text-align:left;font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.card .t .pen{font-weight:400;color:var(--mute);white-space:nowrap}
+.card .from{display:inline-block;font-size:12px;border:1.5px solid var(--mute);color:var(--mute);padding:0 6px;margin-top:2px}
+.card .d{font-size:13px;color:var(--mute);margin:4px 0 6px;overflow-wrap:anywhere}
+.card select{width:100%;margin-top:6px;padding:8px 6px 8px 8px}
+.card select.unset{border-style:dashed}
+.owners{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.oc{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;background:var(--card);max-width:100%}
+.oc b{overflow-wrap:anywhere}
+.oc .mini{min-height:32px;min-width:32px;padding:0 6px;border-radius:999px}
+.mv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mv button{min-width:52px;flex:0 0 auto}
+.mv .x{flex:1 1 76px;min-width:0;font-weight:400}
+@media (max-width:1060px){
+  .colnav{display:flex}
+  .board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(250px,76vw);overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:12px;-webkit-overflow-scrolling:touch}
+  .col{scroll-snap-align:start}
+}
+
+/* Dialog und Hinweis */
+.dlg{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--shadow);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.dlg .dbox{background:var(--card);border:3px solid var(--line);max-width:480px;width:100%;padding:18px;max-height:92vh;overflow:auto}
+.dlg p{font-size:17px;margin-bottom:12px;overflow-wrap:anywhere}
+.dlg input,.dlg textarea{margin-bottom:12px}
+.dlg textarea{font-size:13px;font-family:ui-monospace,Menlo,monospace;min-height:120px}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(560px,92vw);background:var(--ink);color:var(--bg);padding:12px 16px;z-index:90;font-size:15px;border-radius:6px;box-shadow:0 4px 18px var(--shadow)}
+</style>
+</head>
+<body>
+<noscript><div class="wrap"><div class="warn">Diese Seite braucht JavaScript. Bitte öffne sie im normalen Safari.</div></div></noscript>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="dlg" class="dlg hidden" role="dialog" aria-modal="true" aria-labelledby="dlgMsg">
+  <div class="dbox">
+    <p id="dlgMsg"></p>
+    <input id="dlgInput" class="hidden" maxlength="120" autocomplete="off" aria-label="Eingabe">
+    <textarea id="dlgText" class="hidden" readonly aria-label="Board-Code"></textarea>
+    <div class="dbtns" id="dlgBtns"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<section id="start">
+  <div class="titlebox bmbox"><img class="bm" alt="" src="data:image/png;base64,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"><h1>Scrumboard Verbraucher</h1><div class="sub">Politik · Klasse 8</div></div>
+  <div class="warn warnStorage hidden">Dieser Browser speichert nichts (privater Modus?). Öffne die Seite im normalen Safari-Fenster. Bis dahin: am Stundenende immer „Als Datei speichern“ drücken.</div>
+
+  <div class="box" id="savedPanel">
+    <h2>Gespeicherte Boards auf diesem iPad</h2>
+    <div class="in"><div id="boardList"></div></div>
+  </div>
+
+  <div class="box">
+    <h2>1 · Gruppe wählen</h2>
+    <div class="in">
+      <p class="note" style="margin-bottom:8px">Tippt auf das Symbol eurer Gruppenkarte.</p>
+      <div class="gq" id="gq"></div>
+      <div style="margin-top:12px"><label for="gname">Oder eigenen Gruppennamen eintragen</label><input id="gname" placeholder="z. B. Team Taschengeld" maxlength="40" autocomplete="off" autocapitalize="sentences"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>2 · Team und Rollen</h2>
+    <div class="in">
+      <p class="note">Nr. ist die Zahl auf eurer Gruppenkarte. Bei 4 Personen übernimmt der Teamcoach die Zeit. Bei 6 Personen gibt es einen zweiten Qualitätsprüfer.</p>
+      <div class="team" id="teamForm"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>3 · Stunde wählen und starten</h2>
+    <div class="in row">
+      <div class="grow"><label for="gstd">Start mit Stunde</label><select id="gstd" style="width:100%"></select></div>
+      <button class="primary" id="create" style="min-height:52px;padding:0 28px">Board öffnen</button>
+    </div>
+  </div>
+
+  <details class="blk" id="loadBlk">
+    <summary>Stand aus der letzten Stunde laden (Datei oder Code)</summary>
+    <div class="in">
+      <label for="imp">Board-Datei auswählen (Dateien, OneDrive …)</label>
+      <input type="file" id="imp" style="margin-bottom:14px">
+      <label for="codeIn">Oder den kopierten Board-Code einfügen</label>
+      <textarea id="codeIn" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code hier einfügen"></textarea>
+      <button id="codeLoad" style="margin-top:8px">Board aus Code laden</button>
+    </div>
+  </details>
+
+  <div class="box">
+    <h2>So bleibt euer Board erhalten</h2>
+    <div class="in">
+      <ul class="fertig" style="margin:0">
+        <li>Das Board bleibt auf diesem iPad im Safari gespeichert, auch wenn ihr zu Goodnotes wechselt. Nutzt dafür kein privates Fenster.</li>
+        <li>Am Stundenende drückt ihr <b>Als Datei speichern</b>. Die Datei liegt dann in der Dateien-App im Ordner „Downloads“. Dort könnt ihr sie in OneDrive legen oder weiterschicken.</li>
+        <li>In der nächsten Stunde öffnet ihr diese Seite und tippt oben auf eure Gruppe. Ist das Board nicht mehr da, ladet ihr die Datei hier unter „Stand laden“.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="top">
+    <div class="titlebox">
+      <span id="gchip" class="gchip hidden" aria-hidden="true"></span>
+      <div style="min-width:0"><h1 id="title"></h1><div class="sub" id="sub"></div></div>
+    </div>
+    <div class="lesson"><label for="stdSel">Stunde</label><select id="stdSel"></select></div>
+  </div>
+  <div class="chips" id="teamChips"></div>
+  <div class="warn warnStorage hidden">Dieser Browser speichert nichts (privater Modus?). Öffne die Seite im normalen Safari-Fenster. Bis dahin: am Stundenende immer „Als Datei speichern“ drücken.</div>
+  <div class="actions">
+    <button id="dl" class="primary">Als Datei speichern</button>
+    <button id="cpy">Board-Code kopieren</button>
+    <button id="rot">Rollen wechseln</button>
+    <button id="reset" class="quiet">Diese Stunde zurücksetzen</button>
+    <button id="leave" class="quiet">Gruppe wechseln</button>
+  </div>
+  <div class="savebar" id="savebar" role="status"></div>
+
+  <div class="frage"><small>Stundenfrage</small><b id="fq2"></b></div>
+
+  <details class="blk" id="dSprint" open>
+    <summary>Sprintziel, Produkt und Fertig-Regeln</summary>
+    <div class="in">
+      <div id="zielRow"><b>Sprintziel:</b> <span id="ziel"></span></div>
+      <div id="prodRow"><b>Produkt:</b> <span id="prod"></span></div>
+      <div style="margin-top:8px"><b>Eine Karte darf nach „Fertig“, wenn …</b>
+        <ul class="fertig" id="fertig"></ul>
+        <div class="row" style="margin-top:8px"><div class="grow"><label for="ownRule">Eigene Regel ergänzen</label><input id="ownRule" maxlength="150" autocomplete="off"></div><button id="addRule">Regel speichern</button></div>
+      </div>
+    </div>
+  </details>
+  <details class="blk" id="dTeam">
+    <summary>Team und Rollen</summary>
+    <div class="in">
+      <ul class="rolelist" id="roleList"></ul>
+      <p class="note" style="margin-bottom:6px"><b>Team ändern:</b> Namen oder Rollen anpassen, wenn jemand fehlt oder dazukommt. Zugewiesene Karten wandern bei einer Namensänderung mit.</p>
+      <div class="team" id="teamEdit"></div>
+      <button id="teamSave" class="primary" style="margin-top:10px">Team speichern</button>
+    </div>
+  </details>
+  <details class="blk" id="dDaily">
+    <summary>Daily Scrum (Anfang der Arbeitsphase)</summary>
+    <div class="in">
+      <ol class="fertig"><li>Was habe ich zuletzt geschafft?</li><li>Was mache ich heute?</li><li>Was hält mich auf?</li></ol>
+      <p class="note" style="margin-top:8px">Der Teamcoach stellt die Reflexionsfrage. Der Boardmanager trägt auf den Karten die Namen ein.</p>
+    </div>
+  </details>
+
+  <div class="trio">
+    <div class="box"><h2>Zeitwächter-Uhr</h2><div class="in">
+      <div class="clockrow"><img class="bm" alt="" src="data:image/png;base64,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"><span id="clock" role="timer" aria-live="off">00:00</span></div>
+      <div class="chiprow" id="timerBox"><button data-min="3">3 min</button><button data-min="5">5 min</button><button data-min="8">8 min</button><button data-min="17">17 min</button><button data-min="22">22 min</button><button id="stop" class="quiet">Stopp</button></div>
+    </div></div>
+    <div class="box"><h2>Reflexionsfrage heute</h2><div class="in">
+      <p class="refl" id="refl"></p>
+      <label for="antwort">Unsere Antwort in einem Satz</label>
+      <input id="antwort" maxlength="300" autocomplete="off">
+    </div></div>
+    <div class="box"><h2>Teamwetter am Stundenende</h2><div class="in">
+      <div class="mood" id="moodBox"><button data-m="0"><span class="em" aria-hidden="true">☀️</span>gut</button><button data-m="1"><span class="em" aria-hidden="true">⛅</span>geht so</button><button data-m="2"><span class="em" aria-hidden="true">🌧️</span>schlecht</button></div>
+      <div class="chips" id="moodLog"></div>
+      <p class="note small" id="moodHint" style="margin-top:6px"></p>
+    </div></div>
+  </div>
+
+  <div class="box" style="margin-bottom:14px">
+    <h2>Neue Aufgabe fürs Product Backlog</h2>
+    <div class="in row">
+      <div class="grow"><label for="newT">Aufgabe</label><input id="newT" maxlength="120" placeholder="z. B. Plakat gestalten" enterkeyhint="done" autocomplete="off"></div>
+      <div><label for="newW">Wer macht es?</label><select id="newW"></select></div>
+      <button class="primary" id="add">Aufgabe hinzufügen</button>
+    </div>
+  </div>
+
+  <nav class="colnav" id="colnav" aria-label="Zu einer Spalte springen"></nav>
+  <div class="board" id="board"></div>
+</section>
+</div>
+
+<script>
+"use strict";
+var B = [{"std": 1, "head": "Stunde 1 · Start: Wir werden ein Scrum-Team", "frage": "Wie organisieren wir uns als Scrum-Team, damit jeder Verantwortung übernimmt und wir ein gutes Produkt schaffen?", "reflexion": "Was erwarten wir von unserem Team?", "auftraege": [["Team bilden:", "Bildet 5er-Gruppen, zieht die Rollenkarten und lest eure Aufgaben."], ["Gruppennamen wählen:", "Einigt euch auf einen Gruppennamen und tragt ihn im Scrumboard ein."], ["Board einrichten:", "Tragt Teammitglieder und Rollen ein und sortiert das Product Backlog von Sprint 1 nach Wichtigkeit (der Produktchef entscheidet)."], ["Fertig-Regeln lesen:", "Lest die Fertig-Regeln von Sprint 1 und ergänzt eine eigene Regel."]], "ziel": "", "produkt": "", "fertig": ["Alle haben eine Rolle und kennen ihre Aufgaben.", "Das Board ist eingerichtet.", "Wir haben eine eigene Regel ergänzt."], "carry": false}, {"std": 2, "head": "Stunde 2 · Sprint 1: Verbraucherrechte und Verträge", "frage": "Welche Verträge dürfen Jugendliche eigentlich abschließen?", "reflexion": "Wusste jeder, was seine Aufgabe ist?", "auftraege": [["Taschengeld-Fälle:", "Lies den Infotext. Entscheide die Fälle 1 bis 3. Schreibe 2 bis 3 Sätze für Feld 1 des Ratgebers."], ["Mietvertrag und Kaution:", "Lies den Infotext. Rechne und beurteile Fall 4 (Jonas). Schreibe 2 bis 3 Sätze für Feld 2 des Ratgebers."], ["Ratgeber planen:", "Lies den Infotext zum guten Ratgeber. Zeichnet die Skizze mit Titel, 4 Feldern und Wörterkasten. Legt 3 Gestaltungsregeln fest."], ["Vorlage anlegen:", "Öffne Canva oder Keynote. Baue die Vorlage nach der Skizze. Hol dir bei ChatGPT Ideen für Farben und Schrift."], ["Fachbegriffe erklären:", "Finde heraus, was die 6 Begriffe bedeuten, und erkläre sie in eigenen Worten."]], "ziel": "Wir erstellen einen Rechte-Ratgeber für Jugendliche.", "produkt": "Rechte-Ratgeber (Plakat in Canva oder Keynote)", "fertig": ["Titel, 4 Felder und Wörterkasten sind fertig. Alle Texte sind richtig und in eigenen Worten.", "Der Wörterkasten erklärt 6 Fachbegriffe mit je einem Satz.", "Gut lesbar, pro Feld ein Symbol oder Bild, Quellen stehen drauf."], "carry": false}, {"std": 3, "head": "Stunde 3 · Sprint 1: Verbraucherrechte und Verträge", "frage": "Wie setze ich meine Rechte durch und wer hilft mir?", "reflexion": "Haben alle zugehört, wenn andere gesprochen haben?", "auftraege": [["Lenas Fall lösen:", "Lies den Infotext. Löse Lenas Fall. Schreibe 2 bis 3 Sätze für Feld 3 des Ratgebers."], ["Hilfe holen:", "Lies den Infotext. Recherchiere zur Verbraucherzentrale und Stiftung Warentest. Schreibe 2 bis 3 Sätze für Feld 4."], ["Fachbegriffe ergänzen:", "Finde heraus, was die 6 neuen Begriffe bedeuten, und erkläre sie in eigenen Worten."], ["Bilder und Symbole:", "Wähle für jedes Feld ein Symbol oder Bild und notiere die Quelle."], ["Zusammenbauen und prüfen:", "Wähle 6 Begriffe für den Wörterkasten, setze alles in die Vorlage und prüfe mit den Fertig-Regeln."]], "ziel": "Wir erstellen einen Rechte-Ratgeber für Jugendliche.", "produkt": "Rechte-Ratgeber (Plakat in Canva oder Keynote)", "fertig": ["Titel, 4 Felder und Wörterkasten sind fertig. Alle Texte sind richtig und in eigenen Worten.", "Der Wörterkasten erklärt 6 Fachbegriffe mit je einem Satz.", "Gut lesbar, pro Feld ein Symbol oder Bild, Quellen stehen drauf."], "carry": true}, {"std": 4, "head": "Stunde 4 · Sprint 2: Werbung, Algorithmen und Filter", "frage": "Wie beeinflusst Werbung, was wir kaufen wollen?", "reflexion": "Wer hat dir geholfen, und wem hast du geholfen?", "auftraege": [["Werbetricks entdecken:", "Lies den Infotext. Analysiere die Werbebeispiele A bis C. Schreibe 2 bis 3 Sätze für Szene 1 und 2 des Clips."], ["Influencer und Kennzeichnung:", "Lies den Infotext. Beurteile die Beiträge von Mia und Nova. Schreibe 2 bis 3 Sätze für Szene 3 des Clips."], ["Clip planen:", "Lies den Infotext zum guten Erklärclip. Zeichnet die Szenenübersicht für 6 Szenen. Legt 3 Gestaltungsregeln fest."], ["Vorlage anlegen:", "Öffne Canva oder Keynote. Baue die Vorlage nach der Szenenübersicht. Hol dir bei ChatGPT Ideen für Farben und Figuren."], ["Fachbegriffe erklären:", "Finde heraus, was die 6 Begriffe bedeuten, und erkläre sie in eigenen Worten."]], "ziel": "Wir erstellen einen Erklärclip, der Jugendlichen zeigt, wie Werbung und Algorithmen ihre Kaufentscheidungen beeinflussen.", "produkt": "Erklärclip (Storyboard mit Vorführung)", "fertig": ["Der Clip zeigt mindestens 3 Werbetricks und 1 Datenschutztipp.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Das Storyboard hat mindestens 6 Szenen und ist verständlich."], "carry": false}, {"std": 5, "head": "Stunde 5 · Sprint 2: Werbung, Algorithmen und Filter", "frage": "Wie steuern Algorithmen und Filter, was ich sehe und kaufe?", "reflexion": "Haben wir die Zeit gut genutzt?", "auftraege": [["Algorithmus und Filterblase:", "Lies den Infotext. Vergleiche die Feeds von Mia und Ben. Schreibe 2 bis 3 Sätze für Szene 4 und 5 des Clips."], ["Daten schützen:", "Lies den Infotext. Entscheide die Fälle 1 und 2. Schreibe 2 bis 3 Sätze mit deinen Tipps für Szene 6 des Clips."], ["Fachbegriffe ergänzen:", "Finde heraus, was die 6 neuen Begriffe bedeuten, und erkläre sie in eigenen Worten."], ["Szenenbilder zeichnen:", "Zeichne zu jeder Szene ein Bild. Schreibe den Sprechtext mit höchstens 2 Sätzen. Notiere die Quelle, wenn du ein fremdes Bild nutzt."], ["Zusammenbauen und proben:", "Wähle 6 Begriffe für den Clip. Setze alles in die Vorlage. Prüfe mit den Fertig-Regeln. Probt die Vorführung."]], "ziel": "Wir erstellen einen Erklärclip, der Jugendlichen zeigt, wie Werbung und Algorithmen ihre Kaufentscheidungen beeinflussen.", "produkt": "Erklärclip (Storyboard mit Vorführung)", "fertig": ["Der Clip zeigt mindestens 3 Werbetricks und 1 Datenschutztipp.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Das Storyboard hat mindestens 6 Szenen und ist verständlich."], "carry": true}, {"std": 6, "head": "Stunde 6 · Sprint 3: Nachhaltiger Konsum", "frage": "Was kostet ein T-Shirt wirklich?", "reflexion": "Welche Regel aus den ersten Sprints halten wir weiter ein?", "auftraege": [["Lieferweg analysieren:", "Lies den Infotext. Rechne die Fälle 1 und 2. Schreibe 2 bis 3 Sätze für Feld 1 des Posters."], ["Drei Bereiche:", "Lies den Infotext. Ordne die Beispiele 1 bis 5 den drei Bereichen zu. Schreibe 2 bis 3 Sätze für Feld 2 des Posters."], ["Check planen:", "Lies den Infotext zum guten Check-Poster. Wählt zwei Produkte und 4 Kriterien. Zeichnet die Skizze. Legt 3 Gestaltungsregeln fest."], ["Vorlage anlegen:", "Öffne Canva oder Keynote. Baue die Vorlage nach der Skizze. Hol dir bei ChatGPT Ideen für Farben und Symbole."], ["Fachbegriffe erklären:", "Finde heraus, was die 6 Begriffe bedeuten, und erkläre sie in eigenen Worten."]], "ziel": "Wir erstellen einen Nachhaltigkeits-Check, der zwei Alltagsprodukte vergleicht und Jugendlichen Tipps gibt.", "produkt": "Nachhaltigkeits-Check (Poster)", "fertig": ["Zwei Produkte sind nach 4 Kriterien verglichen.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Es gibt eine begründete Empfehlung und 3 Handlungstipps."], "carry": false}, {"std": 7, "head": "Stunde 7 · Sprint 3: Nachhaltiger Konsum", "frage": "Wie erkenne ich nachhaltige Produkte und was kann ich selbst tun?", "reflexion": "Wo haben wir Zeit verloren?", "auftraege": [["Siegel prüfen:", "Lies den Infotext. Prüfe die Fälle 1 bis 3. Schreibe 2 bis 3 Sätze für Feld 3 des Posters."], ["Produkte vergleichen:", "Lies den Infotext. Vergleiche eure zwei Produkte in der Tabelle. Schreibe eine Empfehlung und 3 Tipps für Feld 4 des Posters."], ["Fachbegriffe ergänzen:", "Finde heraus, was die 6 neuen Begriffe bedeuten, und erkläre sie in eigenen Worten."], ["Bilder und Symbole:", "Wähle für jedes Feld ein Symbol oder Bild. Notiere die Quelle."], ["Zusammenbauen und prüfen:", "Wähle 6 Begriffe für den Check. Setze alles in die Vorlage. Prüfe mit den Fertig-Regeln."]], "ziel": "Wir erstellen einen Nachhaltigkeits-Check, der zwei Alltagsprodukte vergleicht und Jugendlichen Tipps gibt.", "produkt": "Nachhaltigkeits-Check (Poster)", "fertig": ["Zwei Produkte sind nach 4 Kriterien verglichen.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Es gibt eine begründete Empfehlung und 3 Handlungstipps."], "carry": true}, {"std": 8, "head": "Stunde 8 · Urteilsstunde UV 5", "frage": "Sind Jugendliche als digitale Verbraucher eher ausgetrickst oder mächtig?", "reflexion": "Wie haben wir in der Diskussion zusammengearbeitet?", "auftraege": [["Argumente sammeln:", "Sammelt aus euren Produkten der Sprints 1 bis 3 je zwei Argumente für „ausgetrickst“ und für „mächtig“ (Tabelle)."], ["Kriterien wählen:", "Einigt euch auf zwei Kriterien für das Urteil (z. B. Einfluss der Anbieter, Schutz durch Gesetze und Institutionen oder eigene Entscheidungsfreiheit und eigenes Wissen)."], ["Streitgespräch:", "Führt in Dreiergruppen ein Streitgespräch (Pro, Contra, Beobachtung) und wechselt die Rollen nach 4 Minuten."], ["Urteil schreiben:", "Schreibt allein ein begründetes Urteil mit mindestens einem Pro- und einem Kontra-Argument und beachtet eure Kriterien."]], "ziel": "", "produkt": "", "fertig": ["Das Urteil nennt mindestens zwei Kriterien.", "Pro und Kontra sind abgewogen.", "Das Ergebnis ist begründet."], "carry": false}, {"std": 10, "head": "Stunde 10 · Sprint 4: Einnahmen, Ausgaben und Budget", "frage": "Wohin verschwindet mein Geld?", "reflexion": "Wurden alle Aufgaben fair verteilt?", "auftraege": [["Ausgaben sortieren:", "Lies den Infotext. Sortiere Kims Ausgaben in der Tabelle. Schreibe 2 bis 3 Sätze für Feld 1 des Blattes."], ["Monatsbilanz rechnen:", "Lies den Infotext. Rechne Kims Einnahmen, Ausgaben und Bilanz. Schreibe 2 bis 3 Sätze für Feld 2 des Blattes."], ["Beratungsblatt planen:", "Lies den Infotext zum guten Beratungsblatt. Zeichnet die Skizze mit 4 Feldern. Legt 3 Gestaltungsregeln fest."], ["Vorlage anlegen:", "Öffne Canva oder Keynote. Baue die Vorlage nach der Skizze. Hol dir bei ChatGPT Ideen für Farben und Aufbau."], ["Fachbegriffe erklären:", "Finde heraus, was die 6 Begriffe bedeuten, und erkläre sie in eigenen Worten."]], "ziel": "Wir erstellen ein Beratungsblatt für Kim, das Monatsplan, Sparziel und Spartipps zeigt.", "produkt": "Beratungsblatt für Kim", "fertig": ["Der Monatsplan hat keinen Fehlbetrag und ist nachgerechnet.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Es gibt ein Sparziel mit Rechnung und 3 Spartipps."], "carry": false}, {"std": 11, "head": "Stunde 11 · Sprint 4: Einnahmen, Ausgaben und Budget", "frage": "Wie plane ich mein Geld, damit es reicht?", "reflexion": "Hat der Qualitätsprüfer genug Zeit bekommen?", "auftraege": [["Budget aufstellen:", "Lies den Infotext. Ändere Kims Ausgaben so, dass kein Fehlbetrag bleibt. Schreibe 2 bis 3 Sätze für Feld 3 des Blattes."], ["Sparziel berechnen:", "Lies den Infotext. Rechne die Fälle 1 und 2. Sammle 3 Spartipps. Schreibe 2 bis 3 Sätze für Feld 4 des Blattes."], ["Fachbegriffe ergänzen:", "Finde heraus, was die 6 neuen Begriffe bedeuten, und erkläre sie in eigenen Worten."], ["Diagramm und Tabelle gestalten:", "Wähle für jedes Feld eine Tabelle oder ein Diagramm. Zeichne eine kleine Skizze und beschrifte sie."], ["Zusammenbauen und prüfen:", "Wähle 6 Begriffe für das Blatt. Setze alles in die Vorlage. Prüfe mit den Fertig-Regeln."]], "ziel": "Wir erstellen ein Beratungsblatt für Kim, das Monatsplan, Sparziel und Spartipps zeigt.", "produkt": "Beratungsblatt für Kim", "fertig": ["Der Monatsplan hat keinen Fehlbetrag und ist nachgerechnet.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Es gibt ein Sparziel mit Rechnung und 3 Spartipps."], "carry": true}, {"std": 12, "head": "Stunde 12 · Sprint 5: Verschuldung", "frage": "Wie geraten junge Menschen in Schulden?", "reflexion": "Wie sind wir mit Meinungsverschiedenheiten umgegangen?", "auftraege": [["Gesamtkosten berechnen:", "Lies den Infotext. Rechne die Fälle 1 und 2. Schreibe 2 bis 3 Sätze für Feld 1 des Flyers."], ["Ursachen sammeln:", "Lies den Infotext. Rechne Kims Raten. Ordne die Ursachen zu. Schreibe 2 bis 3 Sätze für Feld 2 des Flyers."], ["Flyer planen:", "Lies den Infotext zum guten Flyer. Zeichnet die Skizze mit 4 Feldern. Legt 3 Gestaltungsregeln fest."], ["Vorlage anlegen:", "Öffne Canva oder Keynote. Baue die Vorlage nach der Skizze. Hol dir bei ChatGPT Ideen für Farben und Aufbau."], ["Fachbegriffe erklären:", "Finde heraus, was die 6 Begriffe bedeuten, und erkläre sie in eigenen Worten."]], "ziel": "Wir erstellen einen Flyer, der zeigt, wie man in die Schuldenfalle gerät, woran man es merkt und wo es Hilfe gibt.", "produkt": "Schuldenfalle-Flyer", "fertig": ["Der Flyer erzählt eine nachvollziehbare Fallgeschichte.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Warnzeichen, Regeln und ein Hilfsangebot sind enthalten."], "carry": false}, {"std": 13, "head": "Stunde 13 · Sprint 5: Verschuldung", "frage": "Wie vermeide ich Schulden und wo bekomme ich Hilfe?", "reflexion": "Was hat uns im Team am meisten geholfen?", "auftraege": [["Warnzeichen und Regeln:", "Lies den Infotext. Löse die Fälle 1 und 2. Schreibe 2 bis 3 Sätze mit Warnzeichen und Regeln für Feld 3 des Flyers."], ["Hilfe finden:", "Lies den Infotext. Recherchiere drei Hilfsangebote und trage sie in die Tabelle ein. Schreibe 2 bis 3 Sätze mit Quelle für Feld 4 des Flyers."], ["Fachbegriffe ergänzen:", "Finde heraus, was die 6 neuen Begriffe bedeuten, und erkläre sie in eigenen Worten."], ["Bilder und Symbole:", "Wähle für jedes Feld ein Symbol oder Bild. Notiere die Quelle."], ["Zusammenbauen und prüfen:", "Wähle 6 Begriffe für den Flyer. Setze alles in die Vorlage. Prüfe mit den Fertig-Regeln."]], "ziel": "Wir erstellen einen Flyer, der zeigt, wie man in die Schuldenfalle gerät, woran man es merkt und wo es Hilfe gibt.", "produkt": "Schuldenfalle-Flyer", "fertig": ["Der Flyer erzählt eine nachvollziehbare Fallgeschichte.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Warnzeichen, Regeln und ein Hilfsangebot sind enthalten."], "carry": true}, {"std": 14, "head": "Stunde 14 · Sprint 6: Geld im digitalen Zeitalter", "frage": "Welche Aufgaben hat Geld und wie verändert die Digitalisierung das Bezahlen?", "reflexion": "Haben wir uns auf unser Sprintziel konzentriert?", "auftraege": [["Funktionen zuordnen:", "Lies den Infotext. Ordne die Beispiele 1 bis 5 den Aufgaben des Geldes zu. Schreibe 2 bis 3 Sätze für Feld 1 des Posters."], ["Bezahlwege vergleichen:", "Lies den Infotext. Sammle Pro und Kontra für Bargeld, Karte und Handy in der Tabelle. Schreibe 2 bis 3 Sätze für Feld 2 des Posters."], ["Poster planen:", "Lies den Infotext zum guten Pro-und-Kontra-Poster. Zeichnet die Skizze mit 4 Feldern. Legt 3 Gestaltungsregeln fest."], ["Vorlage anlegen:", "Öffne Canva oder Keynote. Baue die Vorlage nach der Skizze. Hol dir bei ChatGPT Ideen für Farben und Aufbau."], ["Fachbegriffe erklären:", "Finde heraus, was die 6 Begriffe bedeuten, und erkläre sie in eigenen Worten."]], "ziel": "Wir erstellen ein Pro-und-Kontra-Poster zur Frage „Brauchen wir in Zukunft noch Bargeld?“", "produkt": "Pro-und-Kontra-Poster „Bargeld“", "fertig": ["Pro und Kontra sind mit Argumenten und Beispielen belegt.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Es gibt 5 Regeln fürs sichere Bezahlen und ein begründetes Fazit."], "carry": false}, {"std": 15, "head": "Stunde 15 · Sprint 6: Geld im digitalen Zeitalter", "frage": "Chance oder Gefahr: Wie bezahle ich digital klug und sicher?", "reflexion": "Was würden wir im nächsten Projekt anders machen?", "auftraege": [["Risiken analysieren:", "Lies den Infotext. Entscheide die Fälle A bis C. Schreibe 2 bis 3 Sätze für Feld 3 des Posters."], ["Regeln aufstellen:", "Lies den Infotext. Schreibe 5 Regeln fürs sichere Bezahlen. Schreibe 2 bis 3 Sätze Fazit für Feld 4 des Posters."], ["Fachbegriffe ergänzen:", "Finde heraus, was die 6 neuen Begriffe bedeuten, und erkläre sie in eigenen Worten."], ["Bilder und Symbole:", "Wähle für jedes Feld ein Symbol oder Bild. Notiere die Quelle."], ["Zusammenbauen und prüfen:", "Wähle 6 Begriffe für das Poster. Setze alles in die Vorlage. Prüfe mit den Fertig-Regeln."]], "ziel": "Wir erstellen ein Pro-und-Kontra-Poster zur Frage „Brauchen wir in Zukunft noch Bargeld?“", "produkt": "Pro-und-Kontra-Poster „Bargeld“", "fertig": ["Pro und Kontra sind mit Argumenten und Beispielen belegt.", "Mindestens 6 Fachbegriffe sind korrekt verwendet.", "Es gibt 5 Regeln fürs sichere Bezahlen und ein begründetes Fazit."], "carry": true}, {"std": 16, "head": "Stunde 16 · Urteilsstunde UV 6", "frage": "Umgang mit Geld: grenzenloser Konsum oder strategisches Handeln?", "reflexion": "Wie hat sich unsere Zusammenarbeit seit Stunde 1 verändert?", "auftraege": [["Argumente sammeln:", "Sammelt aus euren Produkten der Sprints 4 bis 6 je zwei Argumente für „grenzenloser Konsum“ und für „strategisches Handeln“ (Tabelle)."], ["Kriterien wählen:", "Einigt euch auf zwei Kriterien für das Urteil (z. B. Zufriedenheit heute und morgen, finanzielle Sicherheit oder Folgen für andere und die Umwelt)."], ["Streitgespräch:", "Führt in Dreiergruppen ein Streitgespräch (Pro, Contra, Beobachtung) und wechselt die Rollen nach 4 Minuten."], ["Urteil schreiben:", "Schreibt allein ein begründetes Urteil mit mindestens einem Pro- und einem Kontra-Argument und beachtet eure Kriterien."]], "ziel": "", "produkt": "", "fertig": ["Das Urteil nennt mindestens zwei Kriterien.", "Pro und Kontra sind abgewogen.", "Das Ergebnis ist begründet."], "carry": false}];
+var IMG_STEMPEL = "data:image/png;base64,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";
+var ROLES = ["Produktchef", "Teamcoach", "Boardmanager", "Zeitwächter", "Qualitätsprüfer"];
+var DEF6 = ["Produktchef", "Teamcoach", "Boardmanager", "Zeitwächter", "Qualitätsprüfer", "Qualitätsprüfer"];
+var DEF4 = ["Produktchef", "Teamcoach", "Boardmanager", "Qualitätsprüfer"];
+var ROLE_COLOR = { "Produktchef": "#7b4fbf", "Teamcoach": "#0a6e8a", "Boardmanager": "#d98a00", "Zeitwächter": "#c2410c", "Qualitätsprüfer": "#2f8f4e" };
+var ROLE_TASKS = {
+  "Produktchef": "sortiert die Aufgaben nach Wichtigkeit, formuliert das Sprintziel und nimmt das Produkt am Ende ab.",
+  "Teamcoach": "leitet Daily Scrum und Retro, stellt die Reflexionsfrage und klärt Streit und Stillstand.",
+  "Boardmanager": "verschiebt Karten, trägt Namen ein und hält das Board aktuell.",
+  "Zeitwächter": "hat die Zeit im Blick und erinnert 10 Minuten vor Ende.",
+  "Qualitätsprüfer": "prüft die Karten in „Check“ mit den Fertig-Regeln."
+};
+var COLS = [
+  ["Product Backlog", "Alle Aufträge der Stunde", "--c0", "Backlog", "Keine offenen Aufträge."],
+  ["Sprint Backlog", "Das schaffen wir jetzt", "--c1", "Sprint", "Noch nichts geplant."],
+  ["In Arbeit", "Höchstens 1 Auftrag pro Person", "--c2", "Arbeit", "Niemand arbeitet gerade."],
+  ["Check", "Der Qualitätsprüfer prüft", "--c3", "Check", "Nichts zu prüfen."],
+  ["Fertig", "Erfüllt alle Fertig-Regeln", "--c4", "Fertig", "Noch nichts fertig."]
+];
+var MOODS = ["☀️", "⛅", "🌧️"];
+var GRP = [["●", "#c62839", "#ffffff", "Kreis"], ["▲", "#0a4ba8", "#ffffff", "Dreieck"], ["■", "#2a7f45", "#ffffff", "Quadrat"], ["◆", "#f2c230", "#000000", "Raute"], ["★", "#7b4fbf", "#ffffff", "Stern"]];
+var KEY = "scrum-verbraucher-v4::";
+var META = "scrum-verbraucher-v4-meta::last";
+var answerStd = null, mem = {}, S = null, storageOK = true, shownOnce = false, tick = null, endAt = 0, toastTimer = null, dlgReturn = null;
+var inFrame = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+var reduceMotion = false;
+try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* ---------- Speicher ---------- */
+(function () { try { localStorage.setItem("scrum-test", "1"); localStorage.removeItem("scrum-test"); } catch (e) { storageOK = false; } })();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+function store(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { mem[k] = v; storageOK = false; return false; } }
+function load(k) { try { var v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
+function remove(k) { try { localStorage.removeItem(k); } catch (e) {} delete mem[k]; }
+function keys() {
+  var out = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(KEY) === 0) out.push(k.slice(KEY.length)); } } catch (e) {}
+  Object.keys(mem).forEach(function (k) { if (k.indexOf(KEY) === 0 && out.indexOf(k.slice(KEY.length)) < 0) out.push(k.slice(KEY.length)); });
+  return out.sort();
+}
+
+/* ---------- Daten ---------- */
+function info(std) { return B.filter(function (b) { return b.std === std; })[0]; }
+function prevStd(std) { var p = null; B.forEach(function (b, i) { if (b.std === std && i > 0) p = B[i - 1].std; }); return p; }
+function symOf(name) { for (var i = 0; i < GRP.length; i++) if (String(name).indexOf(GRP[i][0]) >= 0) return GRP[i]; return null; }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function fmtWhen(ts) {
+  try {
+    var d = new Date(ts), n = new Date(), hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (d.toDateString() === n.toDateString()) return "heute, " + hm;
+    if (d.toDateString() === new Date(n.getTime() - 86400000).toDateString()) return "gestern, " + hm;
+    return ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()] + ", " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + ". " + hm;
+  } catch (e) { return ""; }
+}
+function normalize(b) {
+  if (!b || typeof b !== "object" || typeof b.group !== "string" || !b.group.trim() || !b.l || typeof b.l !== "object") return null;
+  var s = { group: b.group.trim().slice(0, 40), team: [], cur: B[0].std, l: {}, v: 4, updated: +b.updated || 0, saved: null };
+  (Array.isArray(b.team) ? b.team : []).slice(0, 8).forEach(function (m) {
+    if (m && typeof m.name === "string" && m.name.trim()) s.team.push({ name: m.name.trim().slice(0, 30), role: ROLES.indexOf(m.role) >= 0 ? m.role : ROLES[0] });
+  });
+  if (b.saved && typeof b.saved === "object" && +b.saved.t) s.saved = { t: +b.saved.t, how: b.saved.how === "Code" ? "Code" : "Datei" };
+  B.forEach(function (x) {
+    var L = b.l[x.std]; if (!L || !Array.isArray(L.cards)) return;
+    var used = {}, max = 0, cards = [];
+    L.cards.forEach(function (k) {
+      if (!k || typeof k.t !== "string" || !k.t.trim()) return;
+      var id = +k.id; if (!id || used[id]) id = 0;
+      cards.push({ id: id, t: k.t.slice(0, 120), d: typeof k.d === "string" ? k.d.slice(0, 400) : "", o: normOwners(k.o), c: Math.max(0, Math.min(4, Math.floor(+k.c || 0))), f: +k.f || 0 });
+      if (id) { used[id] = 1; if (id > max) max = id; }
+    });
+    cards.forEach(function (k) { if (!k.id) k.id = ++max; });
+    s.l[x.std] = {
+      cards: cards, nextId: max + 1,
+      mood: (Array.isArray(L.mood) ? L.mood : []).filter(function (m) { return typeof m === "string" && m.length <= 4; }).slice(0, 12),
+      rules: (Array.isArray(L.rules) ? L.rules : []).filter(function (r) { return typeof r === "string" && r.trim(); }).map(function (r) { return r.slice(0, 150); }).slice(0, 10),
+      antwort: typeof L.antwort === "string" ? L.antwort.slice(0, 300) : ""
+    };
+  });
+  if (info(+b.cur)) s.cur = +b.cur;
+  return s;
+}
+function parseBoard(raw) { if (!raw) return null; try { return normalize(JSON.parse(raw)); } catch (e) { return null; } }
+function freshLesson(std) {
+  var b = info(std);
+  var cards = b.auftraege.map(function (a, i) { return { id: i + 1, t: a[0].replace(/:$/, ""), d: a[1], o: [], c: 0, f: 0 }; });
+  var L = { cards: cards, nextId: cards.length + 1, mood: [], rules: [], antwort: "" };
+  var pv = prevStd(std), PL = pv && S && S.l[pv];
+  if (b.carry && PL) {
+    PL.cards.filter(function (k) { return k.c < 4; }).forEach(function (k) { L.cards.push({ id: L.nextId++, t: k.t, d: k.d, o: k.o.slice(), c: k.c, f: k.f || pv }); });
+    L.rules = (PL.rules || []).slice();
+  }
+  return L;
+}
+function cur() { if (!S.l[S.cur]) { S.l[S.cur] = freshLesson(S.cur); persist(); } return S.l[S.cur]; }
+function persist() { if (!S) return false; var ok = store(KEY + S.group, JSON.stringify(S)); store(META, S.group); return ok; }
+function change(fn, hl) { fn(); S.updated = Date.now(); persist(); draw(hl); }
+
+/* ---------- Hinweise und Dialoge ---------- */
+function toast(msg, ms) {
+  var t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.add("hidden"); }, ms || 5000);
+}
+$("toast").onclick = function () { $("toast").classList.add("hidden"); };
+function closeDlg() { $("dlg").classList.add("hidden"); if (dlgReturn && document.contains(dlgReturn)) { try { dlgReturn.focus(); } catch (e) {} } dlgReturn = null; }
+function dialog(o) {
+  dlgReturn = document.activeElement;
+  $("dlgMsg").textContent = o.msg;
+  var inp = $("dlgInput"), ta = $("dlgText"), bx = $("dlgBtns");
+  inp.classList.toggle("hidden", o.input === undefined); if (o.input !== undefined) inp.value = o.input;
+  ta.classList.toggle("hidden", o.text === undefined); if (o.text !== undefined) ta.value = o.text;
+  bx.innerHTML = "";
+  (o.buttons || [{ label: "OK", kind: "primary" }]).forEach(function (b) {
+    var el = document.createElement("button"); el.textContent = b.label; el.type = "button";
+    if (b.kind) el.className = b.kind;
+    el.onclick = function () { var v = inp.value; closeDlg(); if (b.fn) b.fn(v); };
+    bx.appendChild(el);
+  });
+  $("dlg").classList.remove("hidden");
+  setTimeout(function () {
+    if (o.input !== undefined) { inp.focus(); try { inp.setSelectionRange(0, inp.value.length); } catch (e) {} }
+    else if (o.text !== undefined) { ta.focus(); try { ta.setSelectionRange(0, ta.value.length); } catch (e) {} }
+    else if (bx.firstChild) bx.firstChild.focus();
+  }, 30);
+}
+function note(msg) { dialog({ msg: msg }); }
+function ask(msg, ok, label) { dialog({ msg: msg, buttons: [{ label: label || "Ja", kind: "primary", fn: ok }, { label: "Abbrechen" }] }); }
+document.addEventListener("keydown", function (e) {
+  if ($("dlg").classList.contains("hidden")) return;
+  if (e.key === "Escape") closeDlg();
+  else if (e.key === "Enter" && e.target === $("dlgInput")) { var p = $("dlgBtns").querySelector(".primary"); if (p) p.click(); }
+});
+
+function copyText(t, ok, fail) {
+  function legacy() {
+    var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;width:1px;height:1px";
+    document.body.appendChild(ta); ta.focus(); try { ta.setSelectionRange(0, t.length); } catch (e) {}
+    var r = false; try { r = document.execCommand("copy"); } catch (e) {}
+    ta.remove(); r ? ok() : fail();
+  }
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, legacy); return; } } catch (e) {}
+  legacy();
+}
+
+/* ---------- Team ---------- */
+function teamRows(box, team, withNr) {
+  var html = "";
+  for (var i = 0; i < 6; i++) {
+    var m = team && team[i] ? team[i] : null;
+    html += '<div class="trow' + (withNr ? "" : " nonr") + '">' + (withNr ? '<span class="nr">Nr. ' + (i + 1) + "</span>" : "") +
+      '<input class="tn" data-old="' + (m ? esc(m.name) : "") + '" aria-label="Name ' + (withNr ? "zu Nummer " : "Person ") + (i + 1) + '" placeholder="Name" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" value="' + (m ? esc(m.name) : "") + '">' +
+      '<select class="tr" aria-label="Rolle ' + (withNr ? "zu Nummer " : "Person ") + (i + 1) + '"' + (m ? ' data-touched="1"' : "") + ">" +
+      ROLES.map(function (r) { return "<option" + ((m ? m.role : DEF6[i]) === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></div>";
+  }
+  box.innerHTML = html;
+}
+function autoRoles(box) {
+  var rows = box.querySelectorAll(".trow"), n = 0, k = 0;
+  [].forEach.call(rows, function (r) { if (r.querySelector(".tn").value.trim()) n++; });
+  var def = n > 0 && n <= 4 ? DEF4 : DEF6;
+  [].forEach.call(rows, function (r, i) {
+    var s = r.querySelector(".tr"); if (s.dataset.touched) return;
+    if (r.querySelector(".tn").value.trim()) { s.value = def[k] || DEF6[Math.min(k, 5)]; k++; } else s.value = DEF6[i];
+  });
+}
+function readTeam(box) {
+  var out = [];
+  [].forEach.call(box.querySelectorAll(".trow"), function (r) {
+    var n = r.querySelector(".tn").value.trim().replace(/\s+/g, " ");
+    if (n) out.push({ name: n, role: r.querySelector(".tr").value, old: r.querySelector(".tn").dataset.old || "" });
+  });
+  return out;
+}
+function dupName(team) { var seen = {}, d = null; team.forEach(function (m) { var k = m.name.toLowerCase(); if (seen[k]) d = m.name; seen[k] = 1; }); return d; }
+function wireTeamBox(box, auto) {
+  box.onchange = function (e) { if (e.target.classList.contains("tr")) e.target.dataset.touched = "1"; };
+  if (auto) box.oninput = function (e) { if (e.target.classList.contains("tn")) autoRoles(box); };
+}
+
+/* ---------- Start ---------- */
+function lessonOptions(sel) {
+  var html = "", open = "";
+  B.forEach(function (b) {
+    var rest = b.head.split(" · ").slice(1).join(" · "), m = /^Sprint (\d+)/.exec(rest), u = /Urteilsstunde (UV \d+)/.exec(rest);
+    var short = m ? "Sprint " + m[1] : /^Start/.test(rest) ? "Start" : u ? "Urteil " + u[1] : rest;
+    if (rest !== open) { if (open) html += "</optgroup>"; html += '<optgroup label="' + esc(rest) + '">'; open = rest; }
+    html += '<option value="' + b.std + '"' + (b.std === sel ? " selected" : "") + ">Std. " + b.std + " · " + esc(short) + "</option>";
+  });
+  return html + "</optgroup>";
+}
+function renderStart() {
+  var ks = keys(), html = "";
+  ks.forEach(function (k) {
+    var p = parseBoard(load(KEY + k)), sy = symOf(k);
+    html += '<div class="srow"><button class="open" data-open="' + esc(k) + '"><b>' + (sy ? '<span style="color:' + (sy[1]) + '">' + sy[0] + "</span> " : "") + esc(k) + '</b><span class="note">' + (p ? "Std. " + p.cur + " · zuletzt " + fmtWhen(p.updated) : "nicht lesbar") + '</span></button><button class="icon danger" data-del="' + esc(k) + '" aria-label="Board ' + esc(k) + ' löschen">✕</button></div>';
+  });
+  $("boardList").innerHTML = html;
+  $("savedPanel").classList.toggle("hidden", !ks.length);
+  $("gstd").innerHTML = lessonOptions(+$("gstd").value || B[0].std);
+  document.querySelectorAll(".warnStorage").forEach(function (w) { w.classList.toggle("hidden", storageOK); });
+}
+function showStart() {
+  $("app").classList.add("hidden"); $("start").classList.remove("hidden"); renderStart(); window.scrollTo(0, 0);
+}
+function pickGroup(name) {
+  $("gname").value = name;
+  [].forEach.call($("gq").children, function (b) { b.setAttribute("aria-pressed", b.dataset.g === name ? "true" : "false"); });
+}
+$("gq").innerHTML = GRP.map(function (x) { return '<button type="button" data-g="Gruppe ' + x[0] + '" aria-pressed="false" aria-label="Gruppe ' + x[3] + '" style="background:' + x[1] + ";color:" + x[2] + '">' + x[0] + "</button>"; }).join("");
+$("gq").onclick = function (e) { var b = e.target.closest("button[data-g]"); if (b) pickGroup(b.dataset.g); };
+$("gname").oninput = function () { pickGroup($("gname").value); };
+$("boardList").onclick = function (e) {
+  var d = e.target.closest("button[data-del]");
+  if (d) { var k = d.dataset.del; ask("Das Board „" + k + "“ von diesem iPad löschen? Das geht nicht rückgängig. Hast du es vorher als Datei gesichert?", function () { remove(KEY + k); if (load(META) === k) remove(META); renderStart(); }, "Löschen"); return; }
+  var o = e.target.closest("button[data-open]"); if (!o) return;
+  var b = parseBoard(load(KEY + o.dataset.open));
+  if (!b) { note("Dieses Board lässt sich nicht lesen. Lade stattdessen eure gesicherte Datei oder löscht es mit ✕."); return; }
+  S = b; show();
+};
+$("create").onclick = function () {
+  var name = $("gname").value.trim().replace(/\s+/g, " ");
+  if (!name) { note("Bitte tippt zuerst auf euer Gruppensymbol oder tragt einen Gruppennamen ein."); return; }
+  var team = readTeam($("teamForm")), dup = dupName(team);
+  if (dup) { note("Der Name „" + dup + "“ steht zweimal im Team. Hängt bitte den Anfangsbuchstaben des Nachnamens an."); return; }
+  var make = function () { S = { group: name, team: team.map(function (m) { return { name: m.name, role: m.role }; }), cur: +$("gstd").value || B[0].std, l: {}, v: 4, updated: Date.now(), saved: null }; persist(); show(); };
+  var ex = parseBoard(load(KEY + name));
+  if (ex) dialog({ msg: "Für „" + name + "“ gibt es auf diesem iPad schon ein Board.", buttons: [
+    { label: "Vorhandenes Board öffnen", kind: "primary", fn: function () { S = ex; show(); } },
+    { label: "Neu anlegen (altes wird gelöscht)", kind: "danger", fn: make },
+    { label: "Abbrechen" }] });
+  else make();
+};
+function adopt(text) {
+  var nb = null, t = String(text || ""), a = t.indexOf("{"), z = t.lastIndexOf("}");
+  if (a >= 0 && z > a) {
+    t = t.slice(a, z + 1);
+    /* erst der Text so, wie er ist; nur wenn das nicht klappt, werden typografische Anführungszeichen (z. B. aus Notizen-Apps) zurückgetauscht */
+    [t, t.replace(/[\u201C\u201D]/g, '"')].some(function (c) { try { nb = normalize(JSON.parse(c)); } catch (e) { nb = null; } return !!nb; });
+  }
+  if (!nb) { note("Das ist kein Scrumboard. Wähle die Datei „Scrumboard_….json“ oder füge den kompletten Board-Code ein."); return; }
+  var ex = parseBoard(load(KEY + nb.group));
+  var go = function () { S = nb; persist(); show(); };
+  if (ex && ex.updated > nb.updated) ask("Auf diesem iPad gibt es für „" + nb.group + "“ einen neueren Stand (" + fmtWhen(ex.updated) + "). Die Datei ist von " + fmtWhen(nb.updated) + ". Trotzdem den älteren Stand laden?", go, "Älteren Stand laden");
+  else go();
+}
+$("imp").onchange = function () {
+  var f = $("imp").files && $("imp").files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () { $("imp").value = ""; adopt(r.result); };
+  r.onerror = function () { note("Die Datei konnte nicht gelesen werden."); };
+  r.readAsText(f);
+};
+$("codeLoad").onclick = function () { var v = $("codeIn").value; if (!v.trim()) { $("codeIn").focus(); return; } $("codeIn").value = ""; adopt(v); };
+
+/* ---------- Board ---------- */
+function show() {
+  $("start").classList.add("hidden"); $("app").classList.remove("hidden");
+  if (!shownOnce) { var wide = window.innerWidth > 900; $("dSprint").open = wide; shownOnce = true; }
+  $("stdSel").innerHTML = lessonOptions(S.cur);
+  renderTeamEdit(); document.querySelectorAll(".warnStorage").forEach(function (w) { w.classList.toggle("hidden", storageOK); });
+  store(META, S.group); draw(); window.scrollTo(0, 0);
+}
+function renderTeamEdit() { teamRows($("teamEdit"), S.team, false); wireTeamBox($("teamEdit"), false); }
+function normOwners(o) {
+  var a = Array.isArray(o) ? o : (typeof o === "string" && o ? [o] : []), out = [];
+  a.forEach(function (n) { if (typeof n === "string") { n = n.slice(0, 30); if (n && out.indexOf(n) < 0 && out.length < 6) out.push(n); } });
+  return out;
+}
+function ownerOptions(taken, first) {
+  var h = '<option value="" selected>' + first + "</option>";
+  S.team.forEach(function (m) { if (taken.indexOf(m.name) < 0) h += '<option value="' + esc(m.name) + '">' + esc(m.name) + "</option>"; });
+  return h;
+}
+function roleOf(n) { var m = S.team.filter(function (x) { return x.name === n; })[0]; return m ? ROLE_COLOR[m.role] : "var(--line)"; }
+function ownersHTML(k) {
+  var chips = k.o.map(function (n, j) { return '<span class="oc"><i class="dot" style="background:' + roleOf(n) + '"></i><b>' + esc(n) + '</b><button class="mini" data-act="unown" data-id="' + k.id + '" data-i="' + j + '" aria-label="' + esc(n) + ' von „' + esc(k.t) + '“ entfernen">✕</button></span>'; }).join("");
+  return '<div class="owners">' + chips + "</div>" +
+    '<select data-owner="' + k.id + '"' + (k.o.length ? "" : ' class="unset"') + ' aria-label="' + (k.o.length ? "Weitere Person für" : "Wer macht") + " „" + esc(k.t) + '“?">' + ownerOptions(k.o, k.o.length ? "+ Weitere Person" : "Wer macht es?") + "</select>";
+}
+function cardHTML(k, i) {
+  return '<div class="card" data-card="' + k.id + '"><button class="t" data-act="edit" data-id="' + k.id + '" aria-label="Titel ändern: ' + esc(k.t) + '">' + esc(k.t) + ' <span class="pen" aria-hidden="true">✎</span></button>' +
+    (k.f ? '<div class="from">aus Std. ' + k.f + "</div>" : "") + (k.d ? '<div class="d">' + esc(k.d) + "</div>" : "") +
+    ownersHTML(k) +
+    '<div class="mv">' + (i > 0 ? '<button data-act="mv" data-d="-1" data-id="' + k.id + '" aria-label="Zurück nach ' + COLS[i - 1][0] + '">←</button>' : "") +
+    (i < 4 ? '<button data-act="mv" data-d="1" data-id="' + k.id + '" aria-label="Weiter nach ' + COLS[i + 1][0] + '">→</button>' : "") +
+    '<button class="x" data-act="del" data-id="' + k.id + '" aria-label="Aufgabe löschen: ' + esc(k.t) + '">Löschen</button></div></div>';
+}
+function renderSave() {
+  var bar = $("savebar"), s = S.saved;
+  if (!s) { bar.dataset.s = "warn"; bar.textContent = "Noch nicht als Datei gesichert. Am Stundenende „Als Datei speichern“ drücken."; return; }
+  var changed = S.updated > s.t;
+  bar.dataset.s = changed ? "warn" : "ok";
+  bar.textContent = "Letzte Sicherung (" + (s.how === "Code" ? "Code" : "Datei") + "): " + fmtWhen(s.t) + (changed ? ". Seitdem hat sich etwas geändert. Bitte erneut speichern." : ". Alles gesichert.");
+}
+function draw(hl) {
+  var b = info(S.cur), d = cur(), sy = symOf(S.group);
+  $("title").textContent = S.group; $("sub").textContent = b.head; document.title = "Scrumboard · " + S.group;
+  var chip = $("gchip"); chip.classList.toggle("hidden", !sy);
+  if (sy) { chip.textContent = sy[0]; chip.style.background = sy[1]; chip.style.color = sy[2]; }
+  if ($("stdSel").value !== String(S.cur)) $("stdSel").value = S.cur;
+  $("fq2").textContent = b.frage; $("refl").textContent = b.reflexion;
+  if (document.activeElement !== $("antwort") || answerStd !== S.cur) $("antwort").value = d.antwort || "";
+  answerStd = S.cur;
+  $("zielRow").classList.toggle("hidden", !b.ziel); $("prodRow").classList.toggle("hidden", !b.produkt);
+  $("ziel").textContent = b.ziel || ""; $("prod").textContent = b.produkt || "";
+  $("fertig").innerHTML = b.fertig.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") +
+    d.rules.map(function (r, i) { return '<li class="own">' + esc(r) + '<button class="mini" data-rule="' + i + '" aria-label="Regel entfernen: ' + esc(r) + '">✕</button></li>'; }).join("");
+  $("teamChips").innerHTML = S.team.length ? S.team.map(function (m) { return '<span class="chip"><i class="dot" style="background:' + ROLE_COLOR[m.role] + '"></i><b>' + esc(m.name) + "</b> · " + esc(m.role) + "</span>"; }).join("") : '<span class="note">Noch kein Team eingetragen. Das geht unter „Team und Rollen“.</span>';
+  $("roleList").innerHTML = ROLES.map(function (r) { return '<li><i class="dot" style="background:' + ROLE_COLOR[r] + '"></i><b>' + r + "</b> " + esc(ROLE_TASKS[r]) + "</li>"; }).join("");
+  var keepW = $("newW").value; $("newW").innerHTML = ownerOptions([], "Niemand"); if (keepW) $("newW").value = keepW;
+  $("moodLog").innerHTML = d.mood.map(function (m, i) { return '<button class="chip" data-mi="' + i + '" aria-label="Wetter entfernen: ' + esc(m) + '">' + esc(m) + " ✕</button>"; }).join("");
+  $("moodHint").textContent = d.mood.length ? "Zum Löschen auf ein Wetter tippen." : "Noch kein Wetter eingetragen.";
+  var by = COLS.map(function () { return []; });
+  d.cards.forEach(function (k) { by[k.c].push(k); });
+  var wip = {}; by[2].forEach(function (k) { k.o.forEach(function (n) { wip[n] = (wip[n] || 0) + 1; }); });
+  var over = Object.keys(wip).filter(function (n) { return wip[n] > 1; });
+  $("colnav").innerHTML = COLS.map(function (c, i) { return '<button data-go="' + i + '" style="--k:var(' + c[2] + ')">' + c[3] + " <b>" + by[i].length + "</b></button>"; }).join("");
+  $("board").innerHTML = COLS.map(function (c, i) {
+    var body = by[i].map(function (k) { return cardHTML(k, i); }).join("");
+    if (!by[i].length) body = '<p class="empty">' + (i === 4 ? '<img class="bm" alt="" src="' + IMG_STEMPEL + '">' : "") + c[4] + "</p>";
+    var warn = i === 2 && over.length ? '<p class="wipwarn" role="status">⚠ ' + over.map(function (n) { return "<b>" + esc(n) + "</b> hat " + wip[n] + " Aufträge in Arbeit"; }).join(", ") + ". Höchstens 1 pro Person.</p>" : "";
+    return '<section class="col" id="col' + i + '" style="--k:var(' + c[2] + ')" aria-label="' + c[0] + '"><div class="col-h"><h3><span>' + c[0] + '</span><span class="cnt">' + by[i].length + "</span></h3><small>" + c[1] + '</small></div><div class="col-b">' + warn + body + "</div></section>";
+  }).join("");
+  renderSave();
+  if (hl) {
+    var el = document.querySelector('.card[data-card="' + hl + '"]');
+    if (el) { el.classList.add("just"); try { el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); } catch (e) {} setTimeout(function () { el.classList.remove("just"); }, 1600); }
+  }
+}
+
+$("stdSel").onchange = function (e) { S.cur = +e.target.value; persist(); draw(); window.scrollTo(0, 0); };
+$("board").onclick = function (e) {
+  var b = e.target.closest("button[data-act]"); if (!b) return; var id = +b.dataset.id, act = b.dataset.act, k = cur().cards.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+  if (act === "mv") change(function () { k.c = Math.max(0, Math.min(4, k.c + (+b.dataset.d))); }, id);
+  else if (act === "unown") change(function () { k.o.splice(+b.dataset.i, 1); }, id);
+  else if (act === "del") ask("Die Aufgabe „" + k.t + "“ wirklich löschen?", function () { change(function () { var L = cur(); L.cards = L.cards.filter(function (x) { return x.id !== id; }); }); }, "Löschen");
+  else if (act === "edit") dialog({ msg: "Titel der Karte ändern", input: k.t, buttons: [{ label: "Speichern", kind: "primary", fn: function (v) { v = v.trim().slice(0, 120); if (v) change(function () { k.t = v; }, id); } }, { label: "Abbrechen" }] });
+};
+$("board").onchange = function (e) { var s = e.target.closest("select[data-owner]"); if (!s) return; var id = +s.dataset.owner; if (!s.value) return; change(function () { cur().cards.forEach(function (k) { if (k.id === id && k.o.indexOf(s.value) < 0 && k.o.length < 6) k.o.push(s.value); }); }, id); };
+$("colnav").onclick = function (e) { var b = e.target.closest("button[data-go]"); if (!b) return; var c = $("col" + b.dataset.go); if (c) try { c.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "start", block: "nearest" }); } catch (x) {} };
+$("add").onclick = function () {
+  var t = $("newT"), v = t.value.trim(); if (!v) { t.focus(); return; }
+  var id = 0; change(function () { var L = cur(); id = L.nextId++; L.cards.push({ id: id, t: v.slice(0, 120), d: "", o: $("newW").value ? [$("newW").value] : [], c: 0, f: 0 }); t.value = ""; }, id);
+  var c = $("col0"); if (c) try { c.scrollIntoView({ behavior: "auto", inline: "start", block: "nearest" }); } catch (x) {}
+};
+$("newT").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); $("add").click(); } };
+$("addRule").onclick = function () { var r = $("ownRule"), v = r.value.trim(); if (!v) { r.focus(); return; } change(function () { cur().rules.push(v.slice(0, 150)); r.value = ""; }); };
+$("ownRule").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); $("addRule").click(); } };
+$("fertig").onclick = function (e) { var b = e.target.closest("button[data-rule]"); if (!b) return; change(function () { cur().rules.splice(+b.dataset.rule, 1); }); };
+$("antwort").oninput = function (e) { cur().antwort = e.target.value; S.updated = Date.now(); persist(); renderSave(); };
+$("moodBox").onclick = function (e) { var b = e.target.closest("button[data-m]"); if (!b) return; change(function () { cur().mood.push(MOODS[+b.dataset.m]); }); };
+$("moodLog").onclick = function (e) { var b = e.target.closest("button[data-mi]"); if (!b) return; change(function () { cur().mood.splice(+b.dataset.mi, 1); }); };
+$("rot").onclick = function () {
+  if (S.team.length < 2) { note("Zum Wechseln braucht ihr mindestens zwei Personen im Team."); return; }
+  change(function () { var r = S.team.map(function (m) { return m.role; }); r.unshift(r.pop()); S.team.forEach(function (m, i) { m.role = r[i]; }); });
+  renderTeamEdit(); toast("Die Rollen sind weitergegeben.");
+};
+$("teamSave").onclick = function () {
+  var team = readTeam($("teamEdit")), dup = dupName(team);
+  if (dup) { note("Der Name „" + dup + "“ steht zweimal im Team. Hängt bitte den Anfangsbuchstaben des Nachnamens an."); return; }
+  var map = {};
+  S.team.forEach(function (m) { map[m.name] = ""; });
+  team.forEach(function (m) { if (m.old) map[m.old] = m.name; });
+  change(function () {
+    B.forEach(function (x) { var L = S.l[x.std]; if (L) L.cards.forEach(function (k) { k.o = normOwners(k.o.map(function (n) { return Object.prototype.hasOwnProperty.call(map, n) ? map[n] : n; })); }); });
+    S.team = team.map(function (m) { return { name: m.name, role: m.role }; });
+  });
+  renderTeamEdit(); toast("Das Team ist gespeichert.");
+};
+$("reset").onclick = function () { ask("Das Board dieser Stunde auf den Anfang zurücksetzen? Alle Karten und Einträge dieser Stunde gehen verloren.", function () { change(function () { delete S.l[S.cur]; }); }, "Zurücksetzen"); };
+$("leave").onclick = function () { persist(); S = null; remove(META); showStart(); };
+
+/* ---------- Sichern ---------- */
+function markSaved(how) { S.saved = { t: S.updated || Date.now(), how: how }; persist(); renderSave(); }
+function dateStamp() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fileName() {
+  var g = S.group.replace(/[●▲■◆★]/g, function (c) { return symOf(c)[3]; }).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, "_").replace(/^_+|_+$/g, "") || "Gruppe";
+  return "Scrumboard_" + g + "_Std" + S.cur + "_" + dateStamp() + ".json";
+}
+function showCode(intro) {
+  markSaved("Code"); var code = JSON.stringify(S);
+  dialog({ msg: intro, text: code, buttons: [{ label: "Code kopieren", kind: "primary", fn: function () { copyText(code, function () { toast("Der Code ist kopiert. Füge ihn jetzt in Goodnotes, Notizen oder OneNote ein."); }, function () { toast("Kopieren hat nicht geklappt. Tippe in das Feld und wähle „Alles auswählen“ und „Kopieren“.", 8000); }); } }, { label: "Schließen" }] });
+}
+$("dl").onclick = function () {
+  if (inFrame) { showCode("In dieser Ansicht sind Datei-Downloads gesperrt. Kopiere stattdessen den Board-Code und füge ihn in Goodnotes, Notizen oder OneNote ein."); return; }
+  markSaved("Datei");
+  var name = fileName(), blob = new Blob([JSON.stringify(S)], { type: "application/octet-stream" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; a.style.display = "none"; document.body.appendChild(a); a.click();
+  setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 4000);
+  toast("Gespeichert als " + name + ". Auf dem iPad liegt die Datei in Dateien → Downloads. Von dort kannst du sie in OneDrive legen oder weiterschicken.", 12000);
+};
+$("cpy").onclick = function () {
+  markSaved("Code"); var code = JSON.stringify(S);
+  copyText(code, function () { toast("Der Code ist kopiert. Füge ihn jetzt in Goodnotes, Notizen oder OneNote ein."); },
+    function () { dialog({ msg: "Das Kopieren hat nicht geklappt. Tippe in das Feld, wähle „Alles auswählen“ und „Kopieren“.", text: code }); });
+};
+
+/* ---------- Uhr ---------- */
+function setClock(sec) { var m = Math.floor(sec / 60), s = sec % 60; $("clock").textContent = pad(m) + ":" + pad(s); }
+function stopClock() { if (tick) { clearInterval(tick); tick = null; } }
+function renderClock() { var rest = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); setClock(rest); if (rest <= 0) { stopClock(); $("clock").classList.add("alarm"); } }
+$("timerBox").onclick = function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.id === "stop") { stopClock(); setClock(0); $("clock").classList.remove("alarm"); return; }
+  if (!b.dataset.min) return;
+  stopClock(); $("clock").classList.remove("alarm"); endAt = Date.now() + (+b.dataset.min) * 60000; renderClock(); tick = setInterval(renderClock, 250);
+};
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") persist(); else if (tick) renderClock(); });
+window.addEventListener("pagehide", function () { persist(); });
+window.addEventListener("storage", function (e) { if (!S || e.key !== KEY + S.group || !e.newValue) return; var nb = parseBoard(e.newValue); if (nb && nb.updated >= S.updated) { S = nb; draw(); } });
+
+/* ---------- Start der Seite ---------- */
+teamRows($("teamForm"), null, true); wireTeamBox($("teamForm"), true);
+renderStart();
+(function () { var last = load(META), b = last ? parseBoard(load(KEY + last)) : null; if (b) { S = b; show(); } })();
+</script>
+</body>
+</html>
