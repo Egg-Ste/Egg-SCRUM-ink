@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wahlrechts-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for a Sek-II class: simple, step by step, plain words
+   IDEA the Stimmzettel feeding a parliament; four stations like a learning circuit
+   PICTURE one or two live seat hemicycles per station, plus the real Bundestag size bars
+   COLOUR ballot white, black ink, ballot blue for Zweitstimme, real party colours, red for seats lost
+   TYPE Archivo wide 800 for titles and numbers + Source Sans 3
+   LAYOUT laptop: sticky ballot panel left, station right; phone: title, ballot, station tabs, station */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--ink:light-dark(#111318,#eef1f7);--mute:light-dark(#555b66,#a9b1c0);--line:light-dark(#d5d8de,#2e364a);--panel:light-dark(#f3f4f6,#171e2f);--blue:light-dark(#1b4ea0,#86adf2);--red:light-dark(#c8102e,#ff6b7d);--band:light-dark(#111318,#05070d);
+--cdu:light-dark(#1d1d1f,#e4e4e4);--csu:light-dark(#6a7585,#9aaabd);--afd:#009ee0;--spd:#e3000f;--gruene:#409a3c;--linke:#be3075;--bsw:light-dark(#7d254f,#c45a8d);--fdp:#f2c200}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;letter-spacing:-.02em;line-height:1.08}
+h1{font-size:clamp(30px,4.4vw,46px);margin:0 0 8px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 10px}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.top{background:var(--band);color:#fff}
+.top p{color:#d3d8e2;max-width:72ch;margin:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;color:#fff;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+.side{position:sticky;top:12px;border:2px solid var(--ink);padding:14px;background:var(--bg)}
+.side h3{margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;color:inherit}
+.chip{min-height:42px;padding:6px 14px;border:1.5px solid var(--ink);background:transparent;border-radius:21px;font-size:15px;text-align:left}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details.sl{margin-top:14px;border-top:2px solid var(--ink);padding-top:8px}
+details.sl summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--blue)}
+.srow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.9em;align-items:center;gap:8px;font-size:15px}
+.srow b{display:flex;align-items:center;gap:6px}
+.srow output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--blue);font-weight:700}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--blue)}
+.rest{font-size:14px;color:var(--mute);margin-top:4px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.rules{font-size:14px;color:var(--mute);margin-top:12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tab{flex:none;min-height:48px;padding:6px 16px;border:1.5px solid var(--line);background:var(--panel);border-radius:6px;font-weight:700;font-size:15px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.box{background:var(--panel);border-radius:6px;padding:14px 16px;margin-bottom:16px}
+.box.real{background:transparent;border:2px solid var(--ink)}
+.box.task{border-left:5px solid var(--blue)}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.t{background:none;border:0;padding:0;font-weight:700;color:var(--blue);text-decoration:underline dotted 2px;text-underline-offset:3px}
+.live{font-size:19px;line-height:1.45}
+.live li{margin-bottom:6px}
+.parl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:16px}
+.pc{border:1.5px solid var(--line);border-radius:6px;padding:12px}
+.pc svg{width:100%;height:auto;display:block;margin:6px 0}
+.pc .num{font-size:30px;font-weight:800}
+.seatleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+.seatleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:16px}
+.reg h3{font-size:15px;margin:0 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px}
+.tile{border-radius:4px;padding:5px 7px;font-size:13px;line-height:1.25;border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--bg))}
+.tile b{display:block;font-size:14px}
+.tile.lost{border:2px dashed var(--red);border-left:6px solid var(--red);background:repeating-linear-gradient(135deg,var(--bg) 0 6px,color-mix(in srgb,var(--red) 10%,var(--bg)) 6px 12px)}
+.tile.lost i{color:var(--red);font-style:normal;font-weight:700}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.bar .tr{position:relative;height:26px;background:var(--panel);border-radius:3px}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}
+.bar .fill.big{background:var(--red)}
+.bar .ref{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--blue)}
+.bar span:last-child{text-align:right;font-weight:700}
+.ev{margin:12px 0 0;padding-left:1.2em}
+.ev li{margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.pb{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em minmax(0,8.5em);align-items:center;gap:8px;font-size:15px;margin-bottom:6px}
+.pb .tr{position:relative;height:22px;background:var(--panel);border-radius:3px}
+.pb .fill{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.pb .five{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--red)}
+.pb .st{font-size:14px;font-weight:600}
+.pb .st.out{color:var(--red)}
+.sw{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:700}
+.sw input{width:24px;height:24px;accent-color:var(--blue)}
+.tk{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.tk:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.tk ol{margin:0;padding-left:1.3em}
+.tk li{margin-bottom:6px}
+.tk .chip{min-height:36px;padding:3px 12px;font-size:14px;margin-left:4px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 20px}
+.gl details{border-bottom:1px solid var(--line);padding:6px 0}
+.gl summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.gl p{margin:6px 0 4px}
+#sheet{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9}
+#sheet h3{font-size:20px}
+#sheet button{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;font-size:24px}
+.small{font-size:14px;color:var(--mute)}
+.warn{color:var(--red);font-weight:700;font-size:15px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.pb{grid-template-columns:3.6em minmax(0,1fr) 3.2em;}.pb .st{grid-column:2/4;margin-top:-4px}.live{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.bar .fill,.pb .fill{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Wahlrechts-Labor: Wie wird aus Stimmen der Bundestag?</h1>
+<p>Probiere Wahlergebnisse aus und sieh sofort, wie sich das Parlament verändert. Blaue, gepunktet unterstrichene Wörter kannst du antippen: Dann erscheint eine Erklärung.</p>
+<div class="steps"><span>Arbeitet zu zweit an einem Gerät.</span><span>1. Station öffnen</span><span>2. Erst vermuten, dann klicken</span><span>3. Besprechen und ins Heft schreiben</span></div>
+</div></header>
+<main class="band"><div class="wrap main">
+<aside class="side" aria-label="Wahlergebnis">
+<h3>Wahlergebnis wählen</h3>
+<div class="chips" id="sc"></div>
+<details class="sl" id="sld"><summary>Zweitstimmen selbst verschieben</summary><div id="rows"></div><p class="rest" id="rest"></p></details>
+<p class="rules" id="rules"></p>
+<p class="small">Unser Modell-Land: 20 Wahlkreise in 5 Regionen, 40 Sitze. So passt alles auf einen Blick. Die echten Zahlen stehen in den Kästen „So war es wirklich“.</p>
+</aside>
+<section aria-label="Stationen">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="station"></div>
+</section>
+</div></main>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Fachbegriffe zum Nachschlagen</h2>
+<div class="gl" id="gl"></div>
+<p class="small" style="margin-top:18px">Vereinfachtes Modell: Erststimmen werden aus den Zweitstimmen und regionalen Hochburgen berechnet; „Regionen“ stehen für die Bundesländer, in denen in Wirklichkeit gerechnet wird. Echte Zahlen: <a href="https://www.bundestag.de/dokumente/textarchiv/2025/kw09-wahlergebnis-1049580">Deutscher Bundestag, Wahlergebnis 2025</a>, <a href="https://www.bundestag.de/dokumente/textarchiv/2025/kw09-wahlkreis-unbesetzt-1055568">Bundestag, unbesetzte Wahlkreise 2025</a>, <a href="https://www.bpb.de/kurz-knapp/hintergrund-aktuell/520271/faq-wahlrechtsreform-zur-verkleinerung-des-bundestages/">bpb: FAQ Wahlrechtsreform</a>.</p>
+</div></section>
+<div id="sheet" role="dialog" aria-modal="false" aria-labelledby="shT" hidden><button id="shX" aria-label="Schließen">×</button><h3 id="shT"></h3><p id="shP" style="margin:0"></p></div>
+<script>
+const P=[
+ {id:'Linke',c:'var(--linke)'},{id:'BSW',c:'var(--bsw)'},{id:'SPD',c:'var(--spd)'},{id:'Grüne',c:'var(--gruene)'},
+ {id:'FDP',c:'var(--fdp)'},{id:'CDU',c:'var(--cdu)'},{id:'CSU',c:'var(--csu)'},{id:'AfD',c:'var(--afd)'}];
+// region factors: Linke BSW SPD Grüne FDP CDU CSU AfD
+const R=[
+ {name:'Norden',f:[0.8,0.6,1.3,1.15,1.0,1.1,0,0.75]},
+ {name:'Westen',f:[0.8,0.8,1.25,1.0,1.1,1.2,0,0.8]},
+ {name:'Südwesten',f:[0.7,0.7,0.85,1.2,1.2,1.35,0,0.85]},
+ {name:'Bayern',f:[0.6,0.6,0.7,1.0,1.0,0,6.6,0.9]},
+ {name:'Osten',f:[1.7,2.0,0.7,0.55,0.8,0.7,0,1.75]}];
+const WKD=[[0,'Hafenstadt',[1.3,1,1.1,1.7,1,0.75,1,0.6]],[0,'Küste',0],[0,'Heide',0],
+ [1,'Domstadt',[1.3,1,1,1.8,1,0.85,1,0.7]],[1,'Ruhr',[1,1,1.25,0.8,1,0.85,1,1.1]],[1,'Rheinland',0],[1,'Sauerland',[1,1,0.9,0.9,1,1.15,1,1]],[1,'Münsterland',[1,1,0.95,1,1,1.2,1,0.85]],
+ [2,'Neckarstadt',[1.2,1,1,1.9,1,0.85,1,0.65]],[2,'Schwarzwald',0],[2,'Pfalz',0],[2,'Main',0],
+ [3,'Isarstadt',[1.2,1,1.1,1.6,1,1,0.85,0.7]],[3,'Franken',0],[3,'Allgäu',0],
+ [4,'Hauptstadt-Ost',[2.0,1,1,1.2,1,0.9,1,0.75]],[4,'Messestadt',[1.6,1,1,1.3,1,1,1,0.8]],[4,'Erzgebirge',[0.8,1,0.9,0.7,1,0.9,1,1.25]],[4,'Seenplatte',0],[4,'Altmark',0]];
+const WK=[];{let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ WKD.forEach(([r,name,m])=>WK.push({r,name,m:P.map((_,i)=>(m?m[i]:1)*(0.92+rnd()*0.16))}))}
+const BASE=40;
+const SC={
+ w25:{t:'Wahl 2025 (echtes Ergebnis)',z:[8.77,4.98,16.41,11.61,4.33,22.55,5.97,20.80]},
+ w21:{t:'Wahl 2021 (echtes Ergebnis)',z:[4.89,0,25.74,14.75,11.46,18.93,5.17,10.34]},
+ union:{t:'Union sehr stark',z:[6,4,14,9,5,31,7,18]},
+ csu:{t:'CSU unter 5 %',z:[8.77,4.98,16.41,11.61,4.33,23.9,4.6,20.80]}};
+function norm(a){const s=a.reduce((x,y)=>x+y,0)||1;return a.map(v=>v/s)}
+function sl(vs,T,el){const seats=vs.map(()=>0);for(let k=0;k<T;k++){let b=-1,bq=-1;vs.forEach((v,i)=>{if(!el[i])return;const q=v/(2*seats[i]+1);if(q>bq){bq=q;b=i}});if(b<0)break;seats[b]++}return seats}
+function calc(st){
+ const tot=st.z.reduce((a,b)=>a+b,0),z=st.z.map(v=>v/Math.max(100,tot));
+ const wk=WK.map(w=>{const sh=norm(z.map((v,i)=>Math.pow(v*R[w.r].f[i]*w.m[i],1.35)));const raw=z.map((v,i)=>v*R[w.r].f[i]*w.m[i]);const rs=raw.reduce((a,b)=>a+b,0)||1;const ers=raw.map(v=>v/rs);
+  let win=0;sh.forEach((v,i)=>{if(v>sh[win])win=i});return {sh,win,pct:Math.min(0.6,ers[win]*1.12)}});
+ const wins=P.map((_,i)=>wk.filter(w=>w.win===i).length);
+ const el=P.map((_,i)=>(!st.h||z[i]>=0.05)||(st.g&&wins[i]>=3));
+ const res={z,wk,wins,el};
+ res.mw={seats:wins.slice(),total:WK.length};
+ const vw=sl(z,BASE,P.map((_,i)=>!st.h||z[i]>=0.05));
+ res.vw={seats:vw,total:vw.reduce((a,b)=>a+b,0)};
+ const nR=R.length,wr=R.map((_,r)=>WK.filter(w=>w.r===r).length/WK.length);
+ const fz=P.map((_,i)=>{const t=R.reduce((a,g,r)=>a+wr[r]*g.f[i],0)||1;return R.map((g,r)=>wr[r]*g.f[i]/t)});
+ const wr_=P.map((_,i)=>R.map((_,r)=>WK.filter((w,k)=>w.r===r&&wk[k].win===i).length));
+ const split=(n,i)=>sl(fz[i],n,R.map(()=>true));
+ const out=P.map((_,i)=>el[i]?0:wins[i]);const outN=out.reduce((a,b)=>a+b,0);
+ const b0=BASE-outN,base=sl(z,b0,el);
+ const mins=P.map((_,i)=>{if(!el[i])return 0;const sp=split(base[i],i);return sp.reduce((a,v,r)=>a+Math.max(v,wr_[i][r]),0)});
+ let T=b0,s=base;while(P.some((_,i)=>el[i]&&s[i]<mins[i])&&T<600){T++;s=sl(z,T,el)}
+ const ue=P.map((_,i)=>el[i]?Math.max(0,mins[i]-base[i]):0);
+ const ag=P.map((_,i)=>el[i]?s[i]-Math.max(base[i],mins[i]):0);
+ res.alt={seats:P.map((_,i)=>el[i]?s[i]:out[i]),total:T+outN,ue,ag};
+ const neu=sl(z,BASE,el);const lost=new Set();
+ P.forEach((_,i)=>{const sp=split(el[i]?neu[i]:0,i);R.forEach((_,r)=>{const mine=wk.map((w,k)=>({w,k})).filter(o=>o.w.win===i&&WK[o.k].r===r).sort((a,b)=>b.w.pct-a.w.pct);mine.slice(sp[r]).forEach(o=>lost.add(o.k))})});
+ res.neu={seats:neu,total:BASE,lost,lostBy:P.map((_,i)=>[...lost].filter(k=>wk[k].win===i).length)};
+ return res}
+{
+const GL={
+ erst:['Erststimme','Mit der Erststimme wählst du eine Person aus deinem Wahlkreis. Wer dort die meisten Erststimmen hat, gewinnt den Wahlkreis.'],
+ zweit:['Zweitstimme','Mit der Zweitstimme wählst du eine Partei. Die Zweitstimmen entscheiden, wie viele Sitze jede Partei im Bundestag bekommt. Deshalb ist sie die wichtigere Stimme.'],
+ wk:['Wahlkreis','Deutschland ist in 299 Wahlkreise eingeteilt, jeder mit rund 280.000 Einwohner*innen. In jedem Wahlkreis gewinnt eine Person.'],
+ direkt:['Direktmandat','Ein Sitz im Bundestag für eine Person, die ihren Wahlkreis gewonnen hat.'],
+ liste:['Landesliste','Jede Partei stellt in jedem Bundesland eine Liste mit Kandidat*innen auf. Sitze, die nicht an Wahlkreissieger*innen gehen, bekommen die Personen auf der Liste der Reihe nach.'],
+ mw:['Mehrheitswahl','In jedem Wahlkreis gewinnt nur eine Person: wer die meisten Stimmen hat. Alle anderen Stimmen zählen für die Sitze nicht. Große Parteien profitieren, oft entstehen klare Mehrheiten. Beispiel: Großbritannien.'],
+ vw:['Verhältniswahl','Jede Partei bekommt so viele Sitze, wie es ihrem Stimmenanteil entspricht: Etwa 20 % der Stimmen ergeben etwa 20 % der Sitze. Das Parlament bildet die Wähler*innen genau ab; Regierungen brauchen meist eine Koalition.'],
+ pvw:['Personalisierte Verhältniswahl','So heißt das deutsche Wahlsystem. Die Sitze werden nach Zweitstimmen verteilt (Verhältniswahl). Fast die Hälfte der Abgeordneten wird aber persönlich in den Wahlkreisen gewählt.'],
+ regel:['Regelgröße','Die Zahl der Sitze, die der Bundestag ohne Zusatzsitze hat: bis 2021 waren es 598, seit 2025 sind es fest 630.'],
+ ue:['Überhangmandat','Galt bis 2023: Gewann eine Partei in einem Bundesland mehr Wahlkreise, als ihr dort nach Zweitstimmen Sitze zustanden, durfte sie die zusätzlichen Sitze behalten.'],
+ ag:['Ausgleichsmandat','Galt von 2013 bis 2023: Zusätzliche Sitze für die anderen Parteien, damit die Sitze trotz Überhangmandaten wieder zu den Zweitstimmen passen. Dadurch wuchs der Bundestag stark.'],
+ zd:['Zweitstimmendeckung','Gilt seit der Reform 2023: Eine Partei bekommt in einem Bundesland nur so viele Sitze, wie ihr dort nach Zweitstimmen zustehen. Hat sie mehr Wahlkreise gewonnen, gehen die Gewinner*innen mit den schwächsten Ergebnissen leer aus.'],
+ fuenf:['Fünf-Prozent-Hürde','Eine Partei braucht mindestens 5 % der Zweitstimmen, um Sitze zu bekommen. Das soll verhindern, dass das Parlament in viele kleine Parteien zersplittert. Ausnahme: Parteien nationaler Minderheiten wie der SSW.'],
+ gmk:['Grundmandatsklausel','Ausnahme von der Fünf-Prozent-Hürde: Gewinnt eine Partei mindestens 3 Wahlkreise, bekommt sie trotzdem Sitze nach ihrem Zweitstimmenanteil. Die Reform 2023 wollte sie abschaffen; das Bundesverfassungsgericht hat 2024 entschieden, dass sie weiter gilt.'],
+ slv:['Sitzverteilung','Die Sitze werden mit einem Rechenverfahren (Sainte-Laguë) möglichst genau im Verhältnis der Stimmen verteilt. Ihr müsst es nicht selbst rechnen können.']};
+const T=(k,w)=>`<button class="t" data-t="${k}">${w||GL[k][0]}</button>`;
+let st=window.claude?.hot?.data?.z?window.claude.hot.data:{z:[...SC.w25.z],h:true,g:true,s:0,sc:'w25'};
+window.claude?.hot?.snapshot?.(()=>st);
+const $=id=>document.getElementById(id);
+const pc=v=>(v*100).toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1})+' %';
+const pct=v=>Math.round(v*100)+' %';
+const STA=['Mehrheit oder Verhältnis?','Warum wuchs der Bundestag?','Die Reform 2023','Hürde und Grundmandat'];
+$('tabs').innerHTML=STA.map((t,i)=>`<button class="tab" role="tab" data-s="${i}">${i+1}. ${t}</button>`).join('');
+$('sc').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip" data-sc="${k}">${v.t}</button>`).join('');
+$('rows').innerHTML=P.map((p,i)=>`<label class="srow"><b><span class="dot" style="background:${p.c}"></span>${p.id}</b><input type="range" id="z${i}" min="0" max="40" step="0.1" aria-label="Zweitstimmen ${p.id}"><output id="zo${i}"></output></label>`).join('');
+$('gl').innerHTML=Object.values(GL).map(([h,t])=>`<details><summary>${h}</summary><p>${t}</p></details>`).join('');
+function hemi(seats){
+ const N=seats.length;if(!N)return '';
+ const rows=Math.max(2,Math.round(Math.sqrt(N/2.6))),r0=38,r1=94;
+ const rs=[...Array(rows)].map((_,j)=>r0+(r1-r0)*j/(rows-1));
+ const sum=rs.reduce((a,b)=>a+b,0);const n=rs.map(r=>Math.max(1,Math.round(N*r/sum)));n[rows-1]+=N-n.reduce((a,b)=>a+b,0);
+ const pos=[];rs.forEach((r,j)=>{for(let k=0;k<n[j];k++)pos.push({th:n[j]===1?Math.PI/2:Math.PI*(1-k/(n[j]-1)),r})});
+ pos.sort((a,b)=>b.th-a.th||a.r-b.r);
+ const rad=Math.min((r1-r0)/(rows-1)*.42,Math.PI*r1/(n[rows-1]-1)*.42,7);
+ return `<svg viewBox="-5 -4 210 114" aria-hidden="true">${pos.map((p,i)=>{const s=seats[i],x=(100+p.r*Math.cos(p.th)).toFixed(1),y=(99-p.r*Math.sin(p.th)).toFixed(1);
+  return s.x?`<circle cx="${x}" cy="${y}" r="${(rad*.8).toFixed(2)}" fill="var(--bg)" stroke="${s.c}" stroke-width="${(rad*.38).toFixed(2)}"/>`:`<circle cx="${x}" cy="${y}" r="${rad.toFixed(2)}" fill="${s.c}"/>`}).join('')}</svg>`}
+const list=(c,ex)=>{const o=[];P.forEach((p,i)=>{for(let k=0;k<c[i];k++)o.push({c:p.c,x:ex&&k>=c[i]-ex[i]})});return o};
+const leg=c=>`<div class="seatleg">${P.map((p,i)=>c[i]?`<span><i class="dot" style="background:${p.c}"></i>${p.id} ${c[i]}</span>`:'').join('')}</div>`;
+const card=(t,sys,ex,extra)=>`<div class="pc"><h3>${t}</h3>${hemi(list(sys.seats,ex))}<div class="num">${sys.total} Sitze</div>${leg(sys.seats)}${extra||''}</div>`;
+const map=(r,lost)=>`<div class="map">${R.map((g,ri)=>`<div class="reg"><h3>${g.name}</h3><div class="tiles">${WK.map((w,k)=>({w,k})).filter(o=>o.w.r===ri).map(({w,k})=>{const x=r.wk[k],l=lost&&lost.has(k);return `<div class="tile${l?' lost':''}" style="--c:${P[x.win].c}"><b>${w.name}</b>${P[x.win].id} ${pct(x.pct)}${l?'<br><i>ohne Sitz</i>':''}</div>`}).join('')}</div></div>`).join('')}</div>`;
+const tasks=(a,kg)=>`<div class="box task"><div class="lbl">Eure Aufgaben zu zweit: der Reihe nach bearbeiten</div><p class="small" style="margin:0 0 6px">Person A bedient das Labor, Person B liest vor und erklärt. Wechselt bei jeder Station die Rollen.</p>${a.map((t,n)=>`<div class="tk"><h3>Aufgabe ${n+1}</h3><ol>${t.vor?`<li><b>Vermutet zuerst:</b> ${t.vor} Sprecht kurz darüber, bevor ihr klickt.</li>`:''}${t.sc?`<li>Klickt auf <button class="chip" data-sc="${t.sc}">„${SC[t.sc].t}“ laden</button></li>`:''}${t.do.map(x=>`<li>${x}</li>`).join('')}${t.talk?`<li><b>Besprecht zu zweit:</b> ${t.talk}</li>`:''}<li><b>Ins Heft:</b> ${t.heft}</li></ol></div>`).join('')}</div>${kg?`<div class="box real"><div class="lbl">Für das Gespräch im Kurs</div><p style="margin:0">${kg}</p></div>`:''}`;
+const kurz=t=>`<div class="box"><div class="lbl">Kurz erklärt</div><p style="margin:0">${t}</p></div>`;
+const live=a=>`<div class="box" style="background:transparent;border:2px solid var(--blue)"><div class="lbl" style="color:var(--blue)">Was passiert hier gerade?</div><ul class="live" style="margin:0;padding-left:1.1em">${a.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
+const BT=[[2002,603],[2005,614],[2009,622],[2013,631],[2017,709],[2021,736],[2025,630]];
+function render(){
+ const r=calc(st),z=r.z;
+ P.forEach((_,i)=>{$('z'+i).value=st.z[i];$('zo'+i).textContent=pc(z[i])});
+ const sum=st.z.reduce((a,b)=>a+b,0);$('rest').textContent=sum<=100?`Sonstige Parteien: ${pc(1-sum/100)}`:'Zusammen über 100 %: Die Anteile werden umgerechnet.';
+ document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===st.sc));
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.s===st.s));
+ $('rules').innerHTML=(!st.h||!st.g)?`<span class="warn">Achtung: ${!st.h?'Fünf-Prozent-Hürde':''}${!st.h&&!st.g?' und ':''}${!st.g?'Grundmandatsklausel':''} ausgeschaltet (Station 4).</span>`:'Es gelten die Fünf-Prozent-Hürde und die Grundmandatsklausel.';
+ const ix=id=>P.findIndex(p=>p.id===id);let h='';
+ if(st.s===0){
+  let best=0,bd=-1;P.forEach((_,i)=>{const d=r.mw.seats[i]/20-z[i];if(d>bd){bd=d;best=i}});
+  const zero=P.filter((_,i)=>z[i]>=.05&&!r.mw.seats[i]).map(p=>p.id);
+  h=`<h2>Station 1: Mehrheitswahl oder Verhältniswahl?</h2>`+kurz(`Es gibt zwei Grundideen. Bei der ${T('mw')} gewinnt in jedem ${T('wk','Wahlkreis')} nur eine Person. Bei der ${T('vw')} bekommt jede Partei Sitze nach ihrem Anteil an den Stimmen. Deutschland verbindet beides: die ${T('pvw')}. Mit der ${T('erst')} wählt man eine Person, mit der ${T('zweit')} eine Partei.`)
+  +`<div class="parl">${card('Nur Mehrheitswahl',r.mw)}${card('Nur Verhältniswahl',r.vw)}</div>`
+  +live([`Mehrheitswahl: Die ${P[best].id} hat ${pc(z[best])} der Stimmen, bekommt aber ${r.mw.seats[best]} von 20 Sitzen, also ${pct(r.mw.seats[best]/20)}.`,`Verhältniswahl: Die ${P[best].id} bekommt ${r.vw.seats[best]} von ${r.vw.total} Sitzen, also ${pct(r.vw.seats[best]/r.vw.total)}. Das passt zu ihrem Stimmenanteil.`,zero.length?`Bei der Mehrheitswahl gehen ${and(zero)} leer aus, obwohl sie über 5 % haben.`:'Bei diesem Ergebnis gewinnt jede größere Partei mindestens einen Wahlkreis.'])
+  +`<h3>Wer gewinnt welchen Wahlkreis?</h3>`+map(r,null)
+  +tasks([{sc:'w25',do:['Vergleicht die beiden Halbkreise. Unter jedem Halbkreis steht, wie viele Sitze jede Partei hat.'],vor:'Welche Partei gewinnt wohl am meisten dazu, wenn nur die Wahlkreise zählen?',talk:'Lagt ihr mit eurer Vermutung richtig? Erklärt euch gegenseitig, warum gerade diese Partei profitiert.',heft:'Lege eine Tabelle an: Partei | Sitze bei Mehrheitswahl (von 20) | Sitze bei Verhältniswahl (von 40). Markiere die Partei, die bei der Mehrheitswahl am meisten gewinnt, und die, die am meisten verliert.'},{sc:'union',do:['Zählt CDU und CSU zusammen: Haben sie bei der Mehrheitswahl mehr als 10 von 20 Sitzen? Haben sie bei der Verhältniswahl mehr als 20 von 40 Sitzen?'],vor:'Haben CDU und CSU zusammen bei der Mehrheitswahl allein die Mehrheit?',talk:'Welches System macht es leichter, eine Regierung zu bilden? Einigt euch auf eine Begründung.',heft:'Schreibe zwei Sätze: Welches Wahlsystem führt eher zu klaren Mehrheiten? Woran liegt das?'},{do:['Tippt im Kasten „Kurz erklärt“ auf die Wörter Mehrheitswahl und Verhältniswahl und lest die Erklärungen.'],talk:'Person A erklärt Person B die Mehrheitswahl in eigenen Worten, danach erklärt Person B die Verhältniswahl. Die zuhörende Person ergänzt, was fehlt.',heft:'Notiere für beide Wahlsysteme je einen Vorteil und einen Nachteil.'}],'Welches Wahlsystem passt besser zu Deutschland: Mehrheits- oder Verhältniswahl? Stellt euch auf einer Linie im Raum auf und begründet euren Platz.');
+ } else if(st.s===1){
+  const ue=r.alt.ue,ag=r.alt.ag,su=ue.reduce((a,b)=>a+b,0),sa=ag.reduce((a,b)=>a+b,0);
+  const ueP=P.map((p,i)=>ue[i]?`${p.id} ${ue[i]}`:'').filter(Boolean),agP=P.map((p,i)=>ag[i]?`${p.id} ${ag[i]}`:'').filter(Boolean);
+  const ex=P.map((_,i)=>ue[i]+ag[i]),mx=760;
+  h=`<h2>Station 2: Warum wurde der Bundestag immer größer?</h2>`+kurz(`Bis 2023 zog jede*r Wahlkreissieger*in sicher in den Bundestag ein. Gewann eine Partei in einem Bundesland mehr Wahlkreise, als ihr dort nach Zweitstimmen Sitze zustanden, entstanden ${T('ue','Überhangmandate')}. Seit 2013 bekamen die anderen Parteien dafür ${T('ag','Ausgleichsmandate')}. So wuchs der Bundestag weit über seine ${T('regel')} von 598 Sitzen.`)
+  +`<div class="parl">${card('Altes Wahlrecht (bis 2023)',r.alt,ex,`<p class="small" style="margin-top:6px">Leere Kreise = Zusatzsitze (Überhang und Ausgleich)</p>`)}<div class="pc"><h3>So war es wirklich: Sitze im Bundestag</h3><div class="bars" style="margin-top:10px">${BT.map(([y,n])=>`<div class="bar"><span>${y}</span><span class="tr"><span class="fill${n>650?' big':''}" style="width:${(n/mx*100).toFixed(1)}%"></span><span class="ref" style="left:${((y<2025?598:630)/mx*100).toFixed(1)}%"></span></span><span>${n}</span></div>`).join('')}</div><p class="small" style="margin-top:8px">Blau gestrichelt: Regelgröße (598, seit 2025: 630)</p></div></div>`
+  +live(su?[`Überhangmandate: ${and(ueP)}. Diese Partei hat in einer Region mehr Wahlkreise gewonnen, als ihr dort Sitze zustehen.`,sa?`Damit das Verhältnis wieder stimmt, bekommen andere Parteien Ausgleichsmandate: ${and(agP)}.`:'Ausgleichsmandate sind hier nicht nötig.',`Das Parlament wächst von 40 auf ${r.alt.total} Sitze, also um ${pct(r.alt.total/40-1)}.`]:['Bei diesem Ergebnis entstehen keine Überhangmandate. Jede Partei hat höchstens so viele Wahlkreise gewonnen, wie ihr Sitze zustehen.','Das Parlament bleibt bei 40 Sitzen. Probiere „Wahl 2021“ aus.'])
+  +`<div class="box real"><div class="lbl">So war es wirklich: die Reformen</div><ul class="ev" style="margin:0"><li><b>2013:</b> Erstmals werden alle Überhangmandate ausgeglichen (nach einem Urteil des Bundesverfassungsgerichts von 2012).</li><li><b>2017:</b> 709 Sitze, davon 111 Zusatzsitze.</li><li><b>2020:</b> Kleine Reform: Bis zu 3 Überhangmandate werden nicht mehr ausgeglichen. Trotzdem hat der Bundestag 2021 einen Rekord von 736 Sitzen.</li><li><b>2023:</b> Große Reform: feste Größe von 630 Sitzen (Station 3).</li></ul></div>`
+  +tasks([{sc:'w21',do:['Lest unter dem linken Halbkreis ab, wie viele Sitze das Parlament hat. Die leeren Kreise sind Zusatzsitze.'],vor:'Wie viele Sitze hat das Modell-Parlament nach altem Recht: 40, 45 oder 50?',talk:'Zeigt euch gegenseitig im Halbkreis die leeren Kreise. Welche Partei hat Überhangmandate, welche Ausgleichsmandate?',heft:'Berechne, um wie viel Prozent das Modell-Parlament über 40 Sitze hinaus gewachsen ist. Vergleiche mit dem echten Bundestag 2021: 736 statt 598 Sitze, also 23 % mehr.'},{do:['Lest den blauen Kasten „Was passiert hier gerade?“.'],talk:'Person A erklärt „Überhangmandat“, Person B erklärt „Ausgleichsmandat“. Prüft eure Erklärungen mit den Fachbegriffen unten auf der Seite.',heft:'Erkläre in drei Sätzen: Wie entsteht ein Überhangmandat? Warum folgen daraus Ausgleichsmandate? Was passiert dadurch mit der Größe des Bundestags?'},{do:['Schaut euch das Balkendiagramm „So war es wirklich“ und die Liste der Reformen an.'],talk:'Überlegt gemeinsam: Welche Probleme bringt ein Parlament mit 736 statt 598 Abgeordneten mit sich (Kosten, Platz, Arbeitsweise)?',heft:'Beschreibe in drei bis vier Sätzen, wie sich die Größe des Bundestags von 2002 bis 2025 entwickelt hat. Nenne das Jahr mit den meisten Sitzen und die Reform, die ihn wieder verkleinert hat.'}],'Der Bundestag wuchs über viele Jahre, aber die Parteien konnten sich lange nicht auf eine Reform einigen. Stellt Vermutungen auf: Woran könnte das gelegen haben?');
+ } else if(st.s===2){
+  const lost=[...r.neu.lost].map(k=>`${WK[k].name} (${P[r.wk[k].win].id}, ${pct(r.wk[k].pct)})`);
+  h=`<h2>Station 3: Was hat die Reform 2023 geändert?</h2>`+kurz(`Seit der Reform hat der Bundestag fest 630 Sitze. Überhang- und Ausgleichsmandate gibt es nicht mehr. Dafür gilt die ${T('zd')}: Eine Partei bekommt in einem Bundesland nur so viele Sitze, wie ihr dort nach Zweitstimmen zustehen. Wer seinen Wahlkreis gewinnt, hat deshalb nicht mehr sicher einen Sitz. Die übrigen Sitze gehen an die ${T('liste','Landeslisten')}.`)
+  +`<div class="parl">${card('Altes Wahlrecht (bis 2023)',r.alt,P.map((_,i)=>r.alt.ue[i]+r.alt.ag[i]))}${card('Neues Wahlrecht (seit 2023)',r.neu)}</div>`
+  +live(lost.length?[`Gleiche Stimmen, aber das neue Parlament bleibt bei 40 Sitzen statt ${r.alt.total}.`,`${lost.length} Wahlkreissieger*in${lost.length>1?'nen':''} bekommt keinen Sitz: ${and(lost)}.`,'Es trifft immer die Gewinner*innen mit dem schwächsten Ergebnis ihrer Partei in dieser Region.']:['Bei diesem Ergebnis bekommen alle Wahlkreissieger*innen einen Sitz.','Das passiert, wenn keine Partei in einer Region mehr Wahlkreise gewinnt, als ihr dort Sitze zustehen.'])
+  +`<h3>Die Wahlkreise nach neuem Recht</h3>`+map(r,r.neu.lost)
+  +`<div class="box real"><div class="lbl">So war es wirklich: Bundestagswahl 2025</div><p>630 Sitze, 299 Wahlkreise. 23 Wahlkreissieger*innen bekamen keinen Sitz.</p><div class="scroll"><table><thead><tr><th>Partei</th><th>Wahlkreise gewonnen</th><th>Sitze gesamt</th><th>Wahlkreise ohne Sitz</th></tr></thead><tbody>${[['CDU',143,164,15],['CSU',47,44,3],['AfD',46,152,4],['SPD',45,120,1],['Grüne',12,85,0],['Linke',6,64,0]].map(a=>`<tr><td><span class="dot" style="background:${P[ix(a[0])].c}"></span> ${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]?`<b style="color:var(--red)">${a[3]}</b>`:0}</td></tr>`).join('')}</tbody></table></div><p class="small" style="margin:8px 0 0">Die CDU hatte insgesamt mehr Sitze (164) als gewonnene Wahlkreise (143) und verlor trotzdem 15. Der Grund: Es wird pro Bundesland gerechnet, vor allem in Baden-Württemberg, Hessen und Rheinland-Pfalz reichten ihre Zweitstimmen nicht. Dazu kommt 1 Sitz für den SSW.</p></div>`
+  +tasks([{sc:'w25',do:['Sucht in der Wahlkreis-Karte die gestreiften Kacheln mit „ohne Sitz“.'],vor:'Bekommen nach neuem Recht alle Wahlkreissieger*innen einen Sitz?',talk:'Erklärt euch gegenseitig, warum es gerade diese Wahlkreise trifft und nicht andere.',heft:'Notiere jeden Wahlkreis ohne Sitz mit Partei und Prozent. Erkläre mit dem Begriff Zweitstimmendeckung, warum es gerade diese Wahlkreise trifft.'},{sc:'w21',do:['Vergleicht die beiden Halbkreise: altes und neues Wahlrecht bei denselben Stimmen.'],talk:'Wer merkt die Änderung am stärksten: die Menschen in einem bestimmten Wahlkreis oder das Parlament insgesamt? Beschreibt beides.',heft:'Ergänze: „Altes Recht: __ Sitze, alle Wahlkreissieger*innen haben einen Sitz. Neues Recht: __ Sitze, __ Wahlkreissieger*innen ohne Sitz.“ Beschreibe den Unterschied in einem Satz.'},{do:['Lest die Tabelle im Kasten „So war es wirklich: Bundestagswahl 2025“.'],talk:'Person A erklärt den Grund, Person B fasst ihn in einem einzigen Satz zusammen.',heft:'Erkläre, warum die CDU 15 Wahlkreissieger*innen verlor, obwohl sie 164 Sitze bekam und nur 143 Wahlkreise gewonnen hatte.'}],'Eine Wählerin fragt: „Mein Kandidat hat gewonnen. Warum sitzt er nicht im Bundestag?“ Erklärt es ihr in zwei Sätzen, so dass sie es versteht.');
+ } else {
+  const mxz=Math.max(35,...z.map(v=>v*100));
+  const rows=P.map((p,i)=>{const over=z[i]>=.05,ok=r.el[i];const s=!ok?'draußen':(!over&&st.h)?`drin wegen ${r.wins[i]} Wahlkreisen`:'drin';return `<div class="pb"><b>${p.id}</b><span class="tr"><span class="fill" style="width:${(z[i]*100/mxz*100).toFixed(1)}%;background:${p.c}"></span>${st.h?`<span class="five" style="left:${(5/mxz*100).toFixed(1)}%"></span>`:''}</span><span style="text-align:right;font-variant-numeric:tabular-nums">${pc(z[i])}</span><span class="st${ok?'':' out'}">${s}</span></div>`}).join('');
+  const outP=P.filter((_,i)=>z[i]>0&&!r.el[i]).map(p=>p.id),gm=P.filter((_,i)=>st.h&&z[i]<.05&&r.el[i]).map(p=>p.id);
+  const would=P.filter((_,i)=>!st.g&&st.h&&z[i]<.05&&r.wins[i]>=3).map(p=>p.id);const lostOut=[...r.neu.lost].filter(k=>!r.el[r.wk[k].win]).length;
+  h=`<h2>Station 4: Fünf-Prozent-Hürde und Grundmandatsklausel</h2>`+kurz(`Eine Partei braucht mindestens 5 % der Zweitstimmen, um in den Bundestag zu kommen: die ${T('fuenf')}. Ausnahme: Wer mindestens 3 Wahlkreise gewinnt, bekommt trotzdem Sitze nach seinem Zweitstimmenanteil: die ${T('gmk')}.`)
+  +`<div class="box"><label class="sw"><input type="checkbox" id="h"${st.h?' checked':''}> Fünf-Prozent-Hürde gilt</label><label class="sw"><input type="checkbox" id="g"${st.g?' checked':''}> Grundmandatsklausel gilt (3 Wahlkreise)</label></div>`
+  +`<div class="parl"><div class="pc"><h3>Zweitstimmen${st.h?' und 5-%-Linie':''}</h3><div style="margin-top:10px">${rows}</div></div>${card('Neues Wahlrecht (seit 2023)',r.neu)}</div>`
+  +live([outP.length?`Nicht im Parlament: ${and(outP)}.`:'Alle Parteien mit Stimmen sind im Parlament.',gm.length?`Die Grundmandatsklausel rettet: ${and(gm)}. Ohne sie wären diese Stimmen ohne Sitz.`:(!st.h?'Ohne Hürde braucht niemand die Grundmandatsklausel.':would.length?`Mit Grundmandatsklausel wäre ${and(would)} drin, weil sie mindestens 3 Wahlkreise gewonnen hat.`:'Die Grundmandatsklausel spielt bei diesem Ergebnis keine Rolle.'),lostOut?`${lostOut} Wahlkreissieger*in${lostOut>1?'nen':''} von Parteien, die draußen bleiben, bekomm${lostOut>1?'en':'t'} keinen Sitz.`:''].filter(Boolean))
+  +`<div class="box real"><div class="lbl">So war es wirklich</div><ul class="ev" style="margin:0"><li><b>2025:</b> BSW (4,97 %) und FDP (4,3 %) scheiterten an der Hürde.</li><li><b>2021:</b> Die Linke hatte nur 4,9 %, gewann aber 3 Wahlkreise und bekam deshalb 39 Sitze.</li><li><b>2023/2024:</b> Die Reform 2023 wollte die Grundmandatsklausel abschaffen. Das Bundesverfassungsgericht entschied am 30.07.2024: Sie gilt weiter, bis der Bundestag etwas Neues beschließt.</li></ul></div>`
+  +tasks([{sc:'csu',do:['Nehmt den Haken bei „Grundmandatsklausel gilt“ heraus. Achtet auf die CSU in der Liste und im Halbkreis.','Setzt den Haken wieder.'],vor:'Was passiert mit der CSU, wenn es keine Grundmandatsklausel gibt?',talk:'Erklärt euch gegenseitig, warum die CSU mit Grundmandatsklausel im Parlament bleibt.',heft:'Beschreibe, was jeweils mit der CSU und ihren Wahlkreisen passiert, und erkläre warum.'},{sc:'w25',do:['Nehmt den Haken bei „Fünf-Prozent-Hürde gilt“ heraus.'],vor:'Welche Parteien kämen ohne Hürde dazu?',talk:'Wäre es mit mehr Parteien schwieriger, eine Mehrheit für eine Regierung zu finden? Begründet eure Meinung gegenseitig.',heft:'Notiere, welche Parteien dazukommen. Überlege: Was bedeutet das für die Suche nach einer Regierungsmehrheit?'},{do:['Lest den Kasten „So war es wirklich“.'],talk:'Sucht gemeinsam auf der Wahlkreis-Karte in Station 3, in welchen Regionen einzelne Parteien besonders stark sind.',heft:'Erkläre mit eigenen Worten, warum die Grundmandatsklausel für Parteien wichtig ist, die nur in einer Region stark sind. Nenne das echte Beispiel von 2021.'}],'Ist 5 % die richtige Grenze? Was spräche für 3 %, was für 7 %? Sammelt Argumente an der Tafel.');
+ }
+ $('station').innerHTML=h;
+}
+function load(k){st.z=[...SC[k].z];st.sc=k;st.h=true;st.g=true;render()}
+document.addEventListener('input',ev=>{const m=ev.target.id.match(/^z(\d)$/);if(m){st.z[+m[1]]=+ev.target.value;st.sc=null;render()}});
+document.addEventListener('change',ev=>{if(ev.target.id==='h'){st.h=ev.target.checked;render()}if(ev.target.id==='g'){st.g=ev.target.checked;render()}});
+const sh=$('sheet');let lastT=null;
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.sc)load(b.dataset.sc);
+ else if(b.dataset.s){st.s=+b.dataset.s;render()}
+ else if(b.dataset.t){const g=GL[b.dataset.t];$('shT').textContent=g[0];$('shP').textContent=g[1];sh.hidden=false;lastT=b;$('shX').focus()}
+ else if(b.id==='shX'){sh.hidden=true;lastT&&lastT.focus()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!sh.hidden){sh.hidden=true;lastT&&lastT.focus()}});
+if(matchMedia('(min-width:901px)').matches)$('sld').open=true;
+render();
+}
+</script>
+</body>
+</html>
