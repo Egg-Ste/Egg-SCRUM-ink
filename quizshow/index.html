@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizshow mit Glücksrad</title>
+<meta name="claude:search" content="Eine Quizshow mit animiertem Glücksrad für zwei bis vier Teams im Unterricht, gedacht für den Beamer. Das Rad bestimmt Kategorie oder Sonderfeld, Teams wählen 100, 200 oder 300 Punkte, bei falscher Antwort dürfen die anderen Teams klauen, und die ganze Klasse stimmt bei Würdest-du-lieber-Fragen ab. Neben Quizfragen gibt es Spielarten wie Summen, Pantomime, Begriffe umschreiben und Call and Response. Kategorien lassen sich ein- und ausschalten und im Editor bearbeiten, ähnlich einer Glücksrad- oder Jeopardy-Show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#8a0f24;--bg2:#6d0a1b;--ink:#1a1a1a;--paper:#fff;--gold:#ffd23f;--a:#1f6feb;--b:#f76707;--muted:#5f6368;--ok:#2b8a3e;--bad:#c92a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.hide{display:none!important}
+.wrap{max-width:1400px;margin:0 auto;padding:16px clamp(12px,2vw,28px)}
+.btn{background:var(--paper);color:var(--ink)}
+.gold{background:var(--gold);color:#1a1a1a}
+.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.small{min-height:36px;padding:4px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(14px,2vw,24px)}
+label{font-weight:700}
+input[type=text],input[type=number],select,textarea{font-size:16px;padding:8px 10px;border:2px solid #ced4da;border-radius:10px;background:#fff;color:#1a1a1a;width:100%}
+textarea{min-height:64px;resize:vertical}
+
+/* Setup */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;padding-block:12px 20px}
+.hero h1{font-size:clamp(34px,5vw,58px);color:var(--gold)}
+.hero p{font-size:18px;max-width:60ch}
+.mini-wheel{width:min(100%,340px);justify-self:center}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+.setup h2{font-size:22px;margin-bottom:12px}
+.teams-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:#f1f3f5;color:#1a1a1a;border:2px solid transparent;font-size:15px;min-height:40px}
+.chip.on{border-color:#1a1a1a;background:var(--gold)}
+.catlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.catitem{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#f8f9fa;cursor:pointer;min-height:48px}
+.catitem input{width:22px;height:22px;accent-color:#1a1a1a;flex:none}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.catitem small{color:var(--muted);display:block;font-size:13px}
+.grp{font-weight:900;margin:14px 0 6px;color:var(--muted);font-size:14px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts label{display:flex;gap:10px;align-items:center;font-weight:700}
+.opts input[type=checkbox]{width:22px;height:22px;accent-color:#1a1a1a}
+
+/* Game */
+.top{display:grid;gap:12px;align-items:stretch}
+.team{border-radius:18px;padding:12px 18px;background:var(--bg2);border:4px solid transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;transition:transform .2s}
+.team.active{border-color:var(--gold);transform:scale(1.02)}
+.team .nm{font-family:Bungee,sans-serif;font-size:clamp(18px,2.2vw,28px);overflow-wrap:anywhere}
+.team .sc{font-family:Bungee,sans-serif;font-size:clamp(34px,5vw,64px);line-height:1;grid-row:span 2;text-align:end}
+.team .meta{font-size:14px;opacity:.9;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.adj{background:rgba(255,255,255,.15);color:#fff;min-height:32px;padding:2px 10px;font-size:14px}
+.logo{display:grid;place-items:center;text-align:center}
+.logo h1{font-size:clamp(18px,2vw,26px);color:var(--gold)}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:16px}
+.wheelbox{position:relative;width:min(100%,74vh,640px);justify-self:center;aspect-ratio:1}
+.wheelbox svg{width:100%;height:100%;display:block}
+#wheel{will-change:transform;transform-origin:50% 50%}
+.hub{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--gold);border:4px solid #1a1a1a;display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:clamp(20px,3.5vw,40px);color:#1a1a1a;z-index:2;pointer-events:none}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--gold);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:2}
+.side{display:grid;gap:14px}
+.turn{font-family:Bungee,sans-serif;font-size:clamp(22px,2.6vw,34px);line-height:1.1}
+.spin{font-family:Bungee,sans-serif;font-size:clamp(22px,2.6vw,32px);padding:18px 24px;background:var(--gold);color:#1a1a1a;border-radius:18px;box-shadow:0 6px 0 #c9a000}
+.spin:active{transform:translateY(3px);box-shadow:0 3px 0 #c9a000}
+.result h3{font-size:clamp(22px,2.4vw,30px);margin-bottom:6px}
+.tiers{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tiers button{font-family:Bungee,sans-serif;font-size:26px;padding:12px 20px;background:#1a1a1a;color:var(--gold);flex:1 1 90px}
+.tiers small{display:block;font-family:Nunito;font-size:13px;color:#fff}
+.wishes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wishes button{color:#fff;font-size:15px}
+.dbl{display:inline-block;background:var(--gold);color:#1a1a1a;border-radius:8px;padding:2px 10px;font-weight:900}
+.bottom{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.left{font-size:14px;opacity:.85}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(20,0,6,.82);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.qcard{background:var(--paper);color:var(--ink);border-radius:24px;width:min(1100px,100%);padding:clamp(18px,3vw,40px);display:grid;gap:18px;border-top:14px solid var(--c,#1a1a1a)}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.qhead .cat{font-family:Bungee,sans-serif;font-size:clamp(18px,2vw,24px);color:var(--c)}
+.qhead .pts{font-family:Bungee,sans-serif;font-size:clamp(22px,2.4vw,30px)}
+.who{font-weight:900;font-size:18px}
+.qtext{font-size:clamp(24px,3.2vw,44px);font-weight:900;line-height:1.2}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.choice{background:#f1f3f5;border-radius:14px;padding:14px 18px;font-size:clamp(18px,2vw,26px);font-weight:800;display:flex;gap:12px;align-items:center;border:3px solid transparent}
+.choice b{font-family:Bungee,sans-serif;color:var(--c)}
+.choice.right{background:#d3f9d8;border-color:var(--ok)}
+.choice.gone{opacity:.2;text-decoration:line-through}
+.answer{background:#d3f9d8;border-radius:14px;padding:14px 18px;font-size:clamp(20px,2.4vw,30px);font-weight:900}
+.info{font-size:clamp(16px,1.6vw,20px);color:#333}
+.hint{background:#fff3bf;border-radius:12px;padding:10px 14px;font-weight:700}
+.forbid{display:flex;gap:8px;flex-wrap:wrap}
+.forbid span{background:#ffe3e3;color:#c92a2a;border-radius:10px;padding:6px 12px;font-weight:900;font-size:clamp(16px,2vw,24px);text-decoration:line-through}
+.secret{background:#1a1a1a;color:#fff;border-radius:16px;padding:20px;text-align:center}
+.secret .term{font-family:Bungee,sans-serif;font-size:clamp(26px,4vw,52px);color:var(--gold);line-height:1.1}
+.howto{font-size:clamp(17px,1.8vw,22px);font-weight:700}
+.steal{background:#fff4e6;border-radius:14px;padding:12px 16px;font-weight:900;font-size:clamp(18px,2vw,26px);color:#d9480f}
+.judge{display:flex;gap:12px;flex-wrap:wrap}
+.judge button{flex:1 1 180px;font-size:20px;padding:14px}
+.yes{background:var(--ok);color:#fff}.no{background:var(--bad);color:#fff}
+.ta-b{background:var(--a);color:#fff}.tb-b{background:var(--b);color:#fff}
+.timer{font-family:Bungee,sans-serif;font-size:30px;min-width:3ch;text-align:center;border-radius:12px;padding:2px 12px;background:#f1f3f5}
+.timer.low{background:#ffe3e3;color:var(--bad)}
+.toast{font-size:clamp(20px,2.2vw,28px);font-weight:900}
+
+/* Editor */
+.ed{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px}
+.edcats button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:#f1f3f5;color:#1a1a1a;margin-bottom:6px}
+.edcats button.on{background:var(--gold)}
+.qed{border:2px solid #e9ecef;border-radius:14px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.qed .g{display:grid;grid-template-columns:120px 300px minmax(0,1fr) auto;gap:8px;align-items:end}
+.qed .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lbl{font-size:13px;font-weight:800;color:var(--muted)}
+.ed h2{font-size:22px}
+.note{font-size:14px;color:var(--muted)}
+
+/* Winner */
+.win{text-align:center;display:grid;gap:16px;place-items:center;padding:40px 16px}
+.win h1{font-size:clamp(40px,7vw,90px);color:var(--gold)}
+.win .final{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;font-family:Bungee,sans-serif;font-size:clamp(22px,3vw,36px)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+
+.front{font-size:clamp(20px,2.2vw,28px);font-weight:900;background:rgba(0,0,0,.25);border-radius:12px;padding:4px 14px}
+.front:empty{display:none}
+.tbtn{color:#fff;flex:1 1 160px;font-size:18px;padding:12px}
+.tbtn[data-off]{opacity:.5}
+.qhead .cat small{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:15px;color:#555}
+.tips{display:grid;gap:8px}
+.tiprow{display:flex;gap:10px;align-items:center;font-weight:900;font-size:20px}
+.tiprow span{min-width:9em}
+.tipb{background:#f1f3f5;color:#1a1a1a;font-family:Bungee,sans-serif;font-size:20px;min-width:64px}
+.tipb.on{background:#1a1a1a;color:var(--gold)}
+.votes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.vote{border-radius:16px;padding:14px;display:grid;gap:10px;color:#1a1a1a}
+.vote.v0{background:#e7f5ff}.vote.v1{background:#fff4e6}
+.vo{font-size:clamp(18px,2vw,26px);font-weight:900}
+.vc{display:flex;gap:10px;align-items:center}
+.vc input{font-family:Bungee,sans-serif;font-size:36px;text-align:center;min-height:64px}
+.vbtn{background:#1a1a1a;color:#fff;font-size:30px;min-width:64px;min-height:64px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:12px;align-items:center;color:#1a1a1a}
+.bl{font-weight:900;font-size:clamp(16px,1.8vw,22px)}
+.bt{background:#f1f3f5;border-radius:10px;height:38px;overflow:hidden}
+.bf{height:100%;border-radius:10px;transition:width .8s}
+.bf.b0{background:#1f6feb}.bf.b1{background:#f76707}
+.bn{font-weight:900;white-space:nowrap}
+.dh{color:#c92a2a;font-size:22px}
+.dq{font-size:clamp(22px,3vw,34px);font-weight:900;line-height:1.25;color:#1a1a1a}
+@media(max-width:700px){#teamsTop{grid-template-columns:repeat(2,minmax(0,1fr))!important}.team{padding:10px 12px}.team .sc{grid-row:auto;font-size:30px}.team .nm{font-size:16px}.team .meta{grid-column:1/-1}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr)}.tiprow span{min-width:0;flex:1}}
+@media(max-width:900px){.hero,.setup,.stage,.ed{grid-template-columns:minmax(0,1fr)}.qed .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qed .g2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- START / SETUP -->
+<section id="vSetup" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Quizshow mit Glücksrad</h1>
+      <p>Zwei bis vier Teams, ein Rad, viele Punkte. Das Rad entscheidet über Kategorie, Spielart oder Sonderfeld. Wer falsch liegt, lässt die anderen Teams klauen.</p>
+      <div class="row">
+        <button class="spin" id="btnStart">Spiel starten</button>
+        <button class="ghost" id="btnResume">Weiterspielen</button>
+        <button class="ghost" id="btnDaily">Frage des Tages</button>
+        <button class="ghost" id="btnEdit">Fragen bearbeiten</button>
+      </div>
+    </div>
+    <svg class="mini-wheel" id="miniWheel" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+  </div>
+  <div class="setup">
+    <div class="card">
+      <h2>Teams</h2>
+      <div class="teams-in">
+        <div><label for="optTeams">Anzahl Teams</label><select id="optTeams"><option value="2">2 Teams</option><option value="3">3 Teams</option><option value="4">4 Teams</option></select></div>
+        <div><label for="optSize">Personen pro Team</label><select id="optSize"><option value="0">keine Nummern</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></div>
+        <div id="nameBox0"><label for="name0">Team 1</label><input type="text" id="name0" value="Team Blau"></div>
+        <div id="nameBox1"><label for="name1">Team 2</label><input type="text" id="name1" value="Team Orange"></div>
+        <div id="nameBox2"><label for="name2">Team 3</label><input type="text" id="name2" value="Team Grün"></div>
+        <div id="nameBox3"><label for="name3">Team 4</label><input type="text" id="name3" value="Team Lila"></div>
+      </div>
+      <p class="note">Die Mitglieder jedes Teams zählen sich durch (1, 2, 3 …). In jeder Runde zeigt das Spiel, welche Nummer nach vorne kommt, dreht und für das Team antwortet oder spielt. Jede Nummer ist einmal dran, bevor es von vorn losgeht.</p>
+      <h2>Einstellungen</h2>
+      <div class="opts">
+        <label><input type="checkbox" id="optSound" checked> Töne an</label>
+        <div><label for="optMode">Bei Quizfragen</label>
+          <select id="optMode"><option value="steal">Ein Team antwortet, bei Fehler dürfen die anderen klauen</option><option value="all">Alle Teams antworten gleichzeitig (Team am Zug volle, die anderen halbe Punkte)</option></select></div>
+        <div><label for="optTimer">Zeit pro Quizfrage</label>
+          <select id="optTimer"><option value="0">ohne Timer</option><option value="20">20 Sekunden</option><option value="30" selected>30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option></select></div>
+        <div><label for="optActTimer">Zeit für Summen, Pantomime, Umschreiben</label>
+          <select id="optActTimer"><option value="45">45 Sekunden</option><option value="60" selected>60 Sekunden</option><option value="90">90 Sekunden</option></select></div>
+      </div>
+      <h2 style="margin-top:18px">Sonderfelder auf dem Rad</h2>
+      <div class="opts" id="specialList"></div>
+    </div>
+    <div class="card">
+      <h2>Kategorien</h2>
+      <div class="chips" id="presets"></div>
+      <div id="catList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="vGame" class="wrap hide">
+  <div class="top" id="teamsTop"></div>
+  <div class="stage">
+    <div class="wheelbox"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" role="img" aria-label="Glücksrad"></svg><div class="hub" aria-hidden="true">?</div></div>
+    <div class="side">
+      <div class="turn" id="turnText"></div>
+      <div class="row"><div class="front" id="frontText"></div><button class="ghost small" id="btnNewFront">Andere Nummer</button></div>
+      <button class="spin" id="btnSpin">Rad drehen</button>
+      <div class="card result hide" id="result"></div>
+      <div class="left" id="leftText"></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <button class="ghost small" id="btnDaily2">Frage des Tages</button>
+    <button class="ghost small" id="btnSwitch">Team wechseln</button>
+    <button class="ghost small" id="btnMenu">Einstellungen</button>
+    <button class="gold small" id="btnEnd">Spiel beenden</button>
+  </div>
+</section>
+
+<!-- EDITOR -->
+<section id="vEditor" class="wrap hide">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <h1 style="color:var(--gold);font-size:clamp(26px,3.4vw,40px)">Fragen bearbeiten</h1>
+    <button class="gold" id="btnEdBack">Fertig</button>
+  </div>
+  <div class="ed">
+    <div class="card">
+      <div id="edCats" class="edcats"></div>
+      <button class="btn small" id="btnAddCat" style="background:#1a1a1a;color:#fff;width:100%">+ Neue Kategorie</button>
+      <hr style="margin:16px 0;border:0;border-top:2px solid #e9ecef">
+      <div class="grp" style="margin-top:0">Sichern und übertragen</div>
+      <p class="note">Änderungen bleiben in diesem Browser gespeichert. Für einen anderen Rechner: Code kopieren und dort einfügen.</p>
+      <button class="btn small" id="btnExport" style="background:#f1f3f5;width:100%;margin-bottom:6px">Code kopieren</button>
+      <button class="btn small" id="btnImport" style="background:#f1f3f5;width:100%;margin-bottom:6px">Code einfügen</button>
+      <button class="btn small" id="btnReset" style="background:#ffe3e3;color:#c92a2a;width:100%">Auf Standardfragen zurücksetzen</button>
+      <div id="ioBox" class="hide" style="margin-top:10px">
+        <textarea id="ioText" style="min-height:140px" aria-label="Fragen-Code"></textarea>
+        <div class="row" style="margin-top:6px"><button class="btn small" id="ioApply" style="background:#1a1a1a;color:#fff">Übernehmen</button><span class="note" id="ioMsg"></span></div>
+      </div>
+    </div>
+    <div class="card" id="edMain"></div>
+  </div>
+</section>
+
+<!-- WINNER -->
+<section id="vWin" class="wrap hide"><div class="win" id="winBox"></div></section>
+
+<div class="modal hide" id="modal"><div class="qcard" id="qcard"></div></div>
+<div class="modal hide" id="dlg"><div class="card" id="dlgBox" style="max-width:520px;display:grid;gap:14px"></div></div>
+<canvas id="confetti" class="hide"></canvas>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
